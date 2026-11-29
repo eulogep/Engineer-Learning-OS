@@ -10,8 +10,11 @@
  * - Archiving is reversible; nothing in this module deletes learner data.
  */
 
-/** v2 (2026-11-29) adds `documentLinks`. v1 payloads are migrated on load and import. */
-export const ACADEMIC_WORKSPACE_SCHEMA_VERSION = 2 as const;
+/**
+ * v2 (2026-11-29) adds `documentLinks`; v3 (2026-11-29) adds `Chapter.notions`.
+ * Older payloads are migrated on load and import.
+ */
+export const ACADEMIC_WORKSPACE_SCHEMA_VERSION = 3 as const;
 
 /** Calendar day in the learner's own timezone, formatted YYYY-MM-DD. */
 export type DayKey = string;
@@ -65,6 +68,8 @@ export type Chapter = Readonly<{
   title: string;
   order: number;
   progress: ChapterProgress;
+  /** Key notions entered by the learner; they drive source-grounded practice questions. */
+  notions: readonly string[];
 }>;
 
 export type GradeKind = "OFFICIAL" | "ESTIMATED";

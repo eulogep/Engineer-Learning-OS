@@ -22,11 +22,12 @@ Dernière mise à jour : 2026-11-29
 |---|---|---|
 | 0 — Audit | `VERIFIED` | `docs/audit/`, ADR-0004 ; baseline : typecheck 0, lint 0, 742/742 tests dans le nouvel emplacement |
 | 1 — Fondation | `VERIFIED` (antérieure) | Shell, modules, CI |
-| 2 — Parcours vertical | `PARTIAL` | « Créer une matière » et « rattacher les documents » livrés (`/academic`, `/studio?doc=`) ; séance → exercice → preuve à faire |
+| 2 — Parcours vertical | `VERIFIED` (en local, non fusionné) | Matière → documents rattachés → notions → séance de QCM cités → preuve → maîtrise estimée (`/academic`, `/academic/practice`) |
 | 3 à 8 | `NOT STARTED` au sens du MASTER PROMPT | Nombreuses briques existantes (`docs/audit/FEATURE_MAPPING.md`) |
 
 ## Branches
 
-- `feat/academic-documents` (empilée sur la suivante) : rattachement des documents du Studio aux matières et chapitres (T-ELOS-001).
+- `feat/chapter-practice-evidence` (empilée sur `feat/academic-documents`) : entraînement par chapitre, preuves et estimation de maîtrise (T-ELOS-002, ADR-0006).
+- `feat/academic-documents` (PR #36, CI verte, empilée sur la suivante) : rattachement des documents du Studio aux matières et chapitres (T-ELOS-001).
 
 - `feat/master-prompt-phase0` (PR #35, CI verte) : domaine `academic-management`, `/academic`, correction du point d'entrée MCP, passage en AGPL, retrait de `@mdxeditor/editor`, docs d'audit et juridiques, `project-memory/`.

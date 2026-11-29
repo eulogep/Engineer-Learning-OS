@@ -39,6 +39,10 @@ export function migrateWorkspacePayload(value: unknown): unknown {
   if (current.schemaVersion === 1) {
     current = { ...current, schemaVersion: 2, documentLinks: [] };
   }
+  if (current.schemaVersion === 2) {
+    const chapters = Array.isArray(current.chapters) ? current.chapters.map((chapter) => (isObject(chapter) ? { ...chapter, notions: [] } : chapter)) : current.chapters;
+    current = { ...current, schemaVersion: 3, chapters };
+  }
   return current.schemaVersion === ACADEMIC_WORKSPACE_SCHEMA_VERSION ? current : null;
 }
 
@@ -75,7 +79,10 @@ function validWorkspace(value: unknown): value is AcademicWorkspace {
         isText(item.subjectId) &&
         isText(item.title) &&
         typeof item.order === "number" &&
-        CHAPTER_PROGRESS.includes(item.progress as (typeof CHAPTER_PROGRESS)[number]),
+        CHAPTER_PROGRESS.includes(item.progress as (typeof CHAPTER_PROGRESS)[number]) &&
+        Array.isArray(item.notions) &&
+        item.notions.length <= 100 &&
+        item.notions.every((notion) => isText(notion, 200)),
     ) &&
     everyItem(
       value.grades,

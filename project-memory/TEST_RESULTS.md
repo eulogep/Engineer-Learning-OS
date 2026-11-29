@@ -10,3 +10,6 @@
 | 2026-11-29 | `feat/academic-documents` | `npm run test:ci` | **755/755** (13 nouveaux) |
 | 2026-11-29 | `feat/academic-documents` | `node --test tests/integration/v1-routes-browser.test.mjs` (serveur de production sur 127.0.0.1:3100, Chrome headless) | 2/2 : routes, dont `/academic` (accessibilité, aucune requête externe), et scénario E2E cursus ↔ Studio |
 | 2026-11-29 | `feat/academic-documents` | typecheck, lint, build | exit 0 |
+| 2026-11-29 | `feat/chapter-practice-evidence` | `npm run test:ci` | **782/782** (27 nouveaux) |
+| 2026-11-29 | `feat/chapter-practice-evidence` | `node --test tests/integration/v1-routes-browser.test.mjs` | 3/3 (balayage des routes avec `/academic/practice`, scénario documents, scénario entraînement) |
+| 2026-11-29 | `feat/chapter-practice-evidence` | typecheck, lint, build | exit 0 |
