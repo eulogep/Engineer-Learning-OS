@@ -1,0 +1,30 @@
+# État actuel du projet
+
+> À lire au début de chaque session, avec `DECISIONS.md` et `NEXT_STEPS.md`.
+> Ne contient ni secret ni donnée personnelle.
+
+Dernière mise à jour : 2026-11-29
+
+## Emplacement
+
+- Dépôt de travail : `~/Developer/Engineer-Learning-OS` (**hors iCloud**), cloné depuis `github.com/eulogep/Engineer-Learning-OS` (public).
+- L'ancienne copie de travail, synchronisée par iCloud Drive, a été vidée par iCloud le 2026-11-29. Ne jamais travailler dans un dossier synchronisé par iCloud.
+
+## Produit
+
+- **Engineer Learning OS** (ELOS), v0.3.0, **AGPL-3.0-only** depuis le 2026-11-29 (ADR-0004 révision 2).
+- Le MASTER PROMPT (`MASTER PROMPT — EULOGE LEARNING OS/`, conservé hors dépôt) fixe la cible « Euloge Learning OS ». Le renommage reste à décider (R3).
+- Architecture : monolithe modulaire Next.js 16 / React 19 / TypeScript, local-first (ADR-0001, ADR-0002).
+
+## Phases (MASTER PROMPT §37)
+
+| Phase | Statut | Détail |
+|---|---|---|
+| 0 — Audit | `VERIFIED` | `docs/audit/`, ADR-0004 ; baseline : typecheck 0, lint 0, 742/742 tests dans le nouvel emplacement |
+| 1 — Fondation | `VERIFIED` (antérieure) | Shell, modules, CI |
+| 2 — Parcours vertical | `PARTIAL` | « Créer une matière » livré (`/academic`) ; rattachement aux documents et séance → preuve à faire |
+| 3 à 8 | `NOT STARTED` au sens du MASTER PROMPT | Nombreuses briques existantes (`docs/audit/FEATURE_MAPPING.md`) |
+
+## Branche
+
+`feat/master-prompt-phase0` : domaine `academic-management`, `/academic`, correction du point d'entrée MCP, passage en AGPL, retrait de `@mdxeditor/editor`, docs d'audit et juridiques, `project-memory/`.

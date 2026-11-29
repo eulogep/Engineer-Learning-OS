@@ -1,0 +1,15 @@
+# Terminé
+
+Une entrée n'apparaît ici qu'avec une preuve (test, commande ou fichier).
+
+| Date | Élément | Preuve |
+|---|---|---|
+| 2026-11-29 | Domaine `academic-management` (types, mutations, moyennes, priorités, recherche) | `tests/unit/academic-management/core.test.ts` : 24 tests verts |
+| 2026-11-29 | Persistance, export et import du cursus | `tests/unit/academic-management/persistence.test.ts` : 9 tests verts |
+| 2026-11-29 | Exclusion Git du dossier des documents universitaires | `git check-ignore -v "cours université"` → `.gitignore:151` |
+| 2026-11-29 | Documents d'audit et ADR-0004 / ADR-0005 | `docs/audit/*.md`, `docs/architecture/decisions/` |
+| 2026-11-29 | Dépôt recloné hors d'iCloud (`~/Developer/Engineer-Learning-OS`), travail de la session réappliqué | `git diff --stat` : 3 fichiers modifiés comme prévu, plus les nouveaux fichiers |
+| 2026-11-29 | Baseline complète dans le nouvel emplacement | typecheck exit 0 ; lint exit 0 ; `test:ci` 742/742 |
+| 2026-11-29 | Point d'entrée MCP corrigé (chemins avec espaces ou `~`) | Tests `tests/integration/mcp/elos-server.test.ts` verts dans la suite complète |
+| 2026-11-29 | Passage en AGPL-3.0-only | `LICENSE` identique au texte FSF (SHA-256 vérifié), `NOTICE`, `THIRD_PARTY_NOTICES.md`, `docs/legal/*`, lien « Code source » |
+| 2026-11-29 | Retrait de `@mdxeditor/editor` (inutilisé, tirait une licence non libre) | `npm ls @codesandbox/nodebox` → vide |
