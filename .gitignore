@@ -146,3 +146,6 @@ _tes_extract_tmp/
 /public/vendor/ort/
 /public/vendor/pdfjs/
 /public/vendor/tesseract/
+
+# Academic documents (NFC and NFD spellings of "université") — local only
+/cours universit*/
