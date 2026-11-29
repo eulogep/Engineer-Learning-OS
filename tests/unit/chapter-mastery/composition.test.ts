@@ -3,7 +3,8 @@ import { describe, it } from "node:test";
 import { addChapter, createSemester, createSubject, createYear, emptyWorkspace, linkDocument, setChapterNotions } from "../../../src/modules/academic-management/core.ts";
 import type { AcademicWorkspace, MutationResult } from "../../../src/modules/academic-management/types.ts";
 import { answerItem, emptyStore, startSession } from "../../../src/modules/chapter-mastery/core.ts";
-import { chapterNotions, practiceDocuments, preparePractice, PRACTICE_GENERATOR } from "../../../src/main/chapter-practice.ts";
+import { chapterNotions, openItemCount, practiceDocuments, preparePractice, rubricFor, PRACTICE_GENERATOR } from "../../../src/main/chapter-practice.ts";
+import { gradeOpenAnswer } from "../../../src/modules/chapter-mastery/core.ts";
 import { SYNTHETIC_DOCUMENTS } from "../../../src/modules/learning-studio/fixtures.ts";
 
 function ok(result: MutationResult): AcademicWorkspace {
@@ -52,7 +53,7 @@ describe("composition — chapter practice", () => {
     assert.ok(prepared.items.length >= 2, `only ${prepared.items.length} questions`);
     const linked = new Set(["syn-reseaux-ch1-osi", "syn-reseaux-td2-ipv4"]);
     for (const item of prepared.items) {
-      assert.ok(item.choices.includes(item.expected));
+      if (item.kind !== "OPEN") assert.ok(item.choices.includes(item.expected));
       assert.ok(item.sources.length > 0, "every question cites its source");
       assert.ok(item.sources.every((source) => linked.has(source.documentId)), "sources come from linked documents only");
     }
@@ -71,6 +72,39 @@ describe("composition — chapter practice", () => {
     }
     assert.ok(result.ok && result.evidence);
     if (result.ok && result.evidence) assert.equal(result.evidence.correctCount, prepared.items.length);
+  });
+
+  it("mixes cited multiple-choice and open items, each with graded hints", () => {
+    const { ws, subjectId, osiId } = fixture();
+    const prepared = preparePractice(ws, subjectId, osiId, SYNTHETIC_DOCUMENTS);
+    assert.equal(prepared.status, "READY");
+    if (prepared.status !== "READY") return;
+    const open = prepared.items.filter((item) => item.kind === "OPEN");
+    const choices = prepared.items.filter((item) => item.kind === "CHOICE");
+    assert.equal(open.length, 2, "four notions → two open items");
+    assert.ok(choices.length >= 1);
+    for (const item of prepared.items) assert.equal(item.hints?.length, 3);
+    for (const item of open) {
+      assert.ok((item.rubric?.length ?? 0) >= 2);
+      assert.deepEqual(item.choices, []);
+      const term = item.expected.split(" : ")[0].toLowerCase();
+      // No multiple-choice item may quote the definition of a notion asked as an open question.
+      for (const other of choices) assert.notEqual(other.expected.toLowerCase(), term, `"${term}" is both open and multiple-choice`);
+      // The open item's hints never contain the full reference text.
+      for (const hint of item.hints ?? []) assert.equal(hint.includes(item.expected), false);
+    }
+  });
+
+  it("builds a rubric that ignores the notion's own words and keeps source spelling", () => {
+    const rubric = rubricFor("encapsulation", "ajout d'un en-tête par chaque couche lors de l'encapsulation");
+    assert.equal(rubric.some((term) => term.key.startsWith("encapsul")), false);
+    assert.equal(rubric.some((term) => ["chaque", "lors"].includes(term.key)), false, "generic words are not key ideas");
+    assert.deepEqual(rubric.map((term) => term.label).sort(), ["ajout", "couche", "en-tête"]);
+    assert.equal(gradeOpenAnswer(rubric, "chaque couche fait l'ajout d'un en-tête aux données").verdict, "PASS");
+  });
+
+  it("only adds open items when enough notions remain for multiple choice", () => {
+    assert.deepEqual([1, 2, 3, 4, 8].map(openItemCount), [0, 0, 1, 2, 2]);
   });
 
   it("reports why practice is not possible instead of inventing questions", () => {
