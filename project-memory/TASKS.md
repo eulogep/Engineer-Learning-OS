@@ -7,9 +7,11 @@
 | T-ELOS-00B | Passage en AGPL-3.0-only | VERIFIED pour le code npm ; SBOM et composants non npm restants (T-ELOS-007) |
 | T-ELOS-00C | Récupération hors iCloud | VERIFIED pour le code ; données privées : voir BLOCKERS B2 |
 | T-ELOS-001 | Rattacher les documents aux matières | VERIFIED (branche `feat/academic-documents`, non fusionnée) |
-| T-ELOS-002 | Séance → exercice → preuve | NOT STARTED |
+| T-ELOS-002 | Séance → exercice → preuve | VERIFIED (branche `feat/chapter-practice-evidence`, non fusionnée) |
 | T-ELOS-003 | Persistance SQLite du cursus | NOT STARTED (validation requise) |
 | T-ELOS-004 | FSRS-6 via `ts-fsrs` | NOT STARTED |
 | T-ELOS-005 | `proxy.ts`, en-têtes, secret scanner | NOT STARTED |
-| T-ELOS-006 | Modèle de maîtrise v1 | NOT STARTED |
+| T-ELOS-006 | Modèle de maîtrise v1 | PARTIAL : `chapter-mastery-v1` (QCM, ADR-0006) ; difficulté, indices et transfert restent à couvrir |
 | T-ELOS-007 | Conformité AGPL complète | NOT STARTED |
+| T-ELOS-008 | Projeter les preuves de chapitre vers l'historique canonique (`learning-history`) | NOT STARTED (ADR-0006) |
+| T-ELOS-009 | Exercices au-delà du QCM : questions ouvertes avec grille, indices gradués, Feynman (§17) | NOT STARTED |
