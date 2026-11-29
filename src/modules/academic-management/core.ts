@@ -6,6 +6,7 @@ import {
   type Chapter,
   type ChapterProgress,
   type DayKey,
+  type DocumentLink,
   type DomainContext,
   type ExamDate,
   type Grade,
@@ -36,6 +37,7 @@ export function emptyWorkspace(): AcademicWorkspace {
     subjects: [],
     chapters: [],
     grades: [],
+    documentLinks: [],
   };
 }
 
@@ -320,6 +322,69 @@ export function chapterSummary(workspace: AcademicWorkspace, subjectId: string):
   const chapters = chaptersOf(workspace, subjectId);
   for (const chapter of chapters) summary[chapter.progress] += 1;
   return { total: chapters.length, ...summary };
+}
+
+// ---------------------------------------------------------------------------
+// Document links — the document stays owned by the Learning Studio; only its id is kept.
+// ---------------------------------------------------------------------------
+
+const MAX_DOCUMENT_ID = 200;
+
+function chapterOfSubject(workspace: AcademicWorkspace, subjectId: string, chapterId: string | null | undefined, errors: ValidationError[]): string | null {
+  if (chapterId === null || chapterId === undefined || chapterId === "") return null;
+  const chapter = workspace.chapters.find((candidate) => candidate.id === chapterId);
+  if (!chapter || chapter.subjectId !== subjectId) {
+    errors.push(err("chapterId", "UNKNOWN_CHAPTER", "Ce chapitre n'appartient pas à la matière."));
+    return null;
+  }
+  return chapter.id;
+}
+
+export function linkDocument(
+  workspace: AcademicWorkspace,
+  ctx: DomainContext,
+  input: { subjectId: string; chapterId?: string | null; documentId: unknown; documentTitle: unknown },
+): MutationResult {
+  const errors: ValidationError[] = [];
+  if (!findSubject(workspace, input.subjectId)) return fail([err("subjectId", "UNKNOWN_SUBJECT", "Matière introuvable.")]);
+  const documentId = typeof input.documentId === "string" ? input.documentId.trim() : "";
+  if (!documentId || documentId.length > MAX_DOCUMENT_ID) errors.push(err("documentId", "INVALID_DOCUMENT", "Document invalide."));
+  const documentTitle = requiredTitle(input.documentTitle, "documentTitle", errors);
+  const chapterId = chapterOfSubject(workspace, input.subjectId, input.chapterId, errors);
+  if (documentId && workspace.documentLinks.some((link) => link.subjectId === input.subjectId && link.documentId === documentId)) {
+    errors.push(err("documentId", "DUPLICATE_LINK", "Ce document est déjà rattaché à cette matière."));
+  }
+  if (errors.length) return fail(errors);
+  const link: DocumentLink = { id: ctx.newId(), subjectId: input.subjectId, chapterId, documentId, documentTitle, linkedAt: ctx.now().toISOString() };
+  return commit(workspace, { documentLinks: [...workspace.documentLinks, link] });
+}
+
+export function setDocumentLinkChapter(workspace: AcademicWorkspace, linkId: string, chapterId: string | null): MutationResult {
+  const link = workspace.documentLinks.find((candidate) => candidate.id === linkId);
+  if (!link) return fail([err("linkId", "UNKNOWN_LINK", "Rattachement introuvable.")]);
+  const errors: ValidationError[] = [];
+  const next = chapterOfSubject(workspace, link.subjectId, chapterId, errors);
+  if (errors.length) return fail(errors);
+  if (next === link.chapterId) return { ok: true, workspace };
+  return commit(workspace, { documentLinks: workspace.documentLinks.map((candidate) => (candidate.id === linkId ? { ...candidate, chapterId: next } : candidate)) });
+}
+
+/** Removes the link only. The document itself is never touched. */
+export function unlinkDocument(workspace: AcademicWorkspace, linkId: string): MutationResult {
+  if (!workspace.documentLinks.some((link) => link.id === linkId)) return fail([err("linkId", "UNKNOWN_LINK", "Rattachement introuvable.")]);
+  return commit(workspace, { documentLinks: workspace.documentLinks.filter((link) => link.id !== linkId) });
+}
+
+/** Links of a subject, whole-subject links first, then by chapter order, then by title. */
+export function documentLinksOf(workspace: AcademicWorkspace, subjectId: string): DocumentLink[] {
+  const order = new Map(chaptersOf(workspace, subjectId).map((chapter) => [chapter.id, chapter.order]));
+  return workspace.documentLinks
+    .filter((link) => link.subjectId === subjectId)
+    .sort(
+      (a, b) =>
+        (a.chapterId === null ? 0 : order.get(a.chapterId) ?? Number.MAX_SAFE_INTEGER) -
+          (b.chapterId === null ? 0 : order.get(b.chapterId) ?? Number.MAX_SAFE_INTEGER) || a.documentTitle.localeCompare(b.documentTitle, "fr"),
+    );
 }
 
 // ---------------------------------------------------------------------------

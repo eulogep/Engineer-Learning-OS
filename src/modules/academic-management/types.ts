@@ -10,7 +10,8 @@
  * - Archiving is reversible; nothing in this module deletes learner data.
  */
 
-export const ACADEMIC_WORKSPACE_SCHEMA_VERSION = 1 as const;
+/** v2 (2026-11-29) adds `documentLinks`. v1 payloads are migrated on load and import. */
+export const ACADEMIC_WORKSPACE_SCHEMA_VERSION = 2 as const;
 
 /** Calendar day in the learner's own timezone, formatted YYYY-MM-DD. */
 export type DayKey = string;
@@ -80,6 +81,21 @@ export type Grade = Readonly<{
   recordedOn: DayKey;
 }>;
 
+/**
+ * Link between a subject (optionally one of its chapters) and a document owned by another
+ * module (the Learning Studio library). Only the opaque document id is stored: the document
+ * itself is never copied. `documentTitle` is a display snapshot used when the document is no
+ * longer available.
+ */
+export type DocumentLink = Readonly<{
+  id: string;
+  subjectId: string;
+  chapterId: string | null;
+  documentId: string;
+  documentTitle: string;
+  linkedAt: string;
+}>;
+
 export type GradeWeighting = "EXPLICIT_WEIGHTS" | "EQUAL_WEIGHTS";
 
 /**
@@ -104,6 +120,7 @@ export type AcademicWorkspace = Readonly<{
   subjects: readonly Subject[];
   chapters: readonly Chapter[];
   grades: readonly Grade[];
+  documentLinks: readonly DocumentLink[];
 }>;
 
 export type ValidationError = Readonly<{ field: string; code: string; message: string }>;
