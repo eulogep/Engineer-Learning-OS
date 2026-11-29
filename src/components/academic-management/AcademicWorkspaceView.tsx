@@ -8,6 +8,7 @@ import {
   CHAPTER_MASTERY_STORAGE_KEY,
   CONFIDENCE_LABELS,
   MASTERY_LABELS,
+  chapterContests,
   chapterEvidence,
   estimateMastery,
   loadStore,
@@ -595,7 +596,7 @@ function SubjectCard({
           </h3>
           <ul className="mt-2 space-y-2">
             {chapters.map((chapter) => {
-              const estimate = estimateMastery(mastery ? chapterEvidence(mastery, chapter.id) : []);
+              const estimate = estimateMastery(mastery ? chapterEvidence(mastery, chapter.id) : [], mastery ? chapterContests(mastery, chapter.id) : []);
               return (
               <li key={chapter.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2">
                 <span className="text-sm">{chapter.order}. {chapter.title}</span>
@@ -614,7 +615,7 @@ function SubjectCard({
                 <div className="flex w-full flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2">
                   <p className="text-xs text-slate-600" title={estimate.reasons.join(" ")}>
                     Maîtrise estimée : <span className="font-semibold text-slate-900">{MASTERY_LABELS[estimate.level]}</span>
-                    {estimate.level === "NOT_EVALUATED" ? null : ` · confiance ${CONFIDENCE_LABELS[estimate.confidence]} · ${estimate.correctItems}/${estimate.answeredItems} bonnes réponses`}
+                    {estimate.level === "NOT_EVALUATED" ? null : ` · confiance ${CONFIDENCE_LABELS[estimate.confidence]} · ${estimate.correctItems}/${estimate.answeredItems} bonnes réponses${estimate.explanationDemonstrated ? " · explication démontrée" : ""}`}
                   </p>
                   <Link
                     href={`/academic/practice?subject=${encodeURIComponent(subject.id)}&chapter=${encodeURIComponent(chapter.id)}`}
