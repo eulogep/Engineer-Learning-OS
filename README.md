@@ -10,7 +10,7 @@
 [![TypeScript 5](https://img.shields.io/badge/TypeScript-5.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS 4](https://img.shields.io/badge/Tailwind-4.0-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Local First](https://img.shields.io/badge/Architecture-Local--First-orange?style=for-the-badge&logo=sqlite&logoColor=white)](https://localfirstweb.dev/)
-[![License: Proprietary](https://img.shields.io/badge/License-Proprietary-8B0000?style=for-the-badge)](LICENSE)
+[![License: AGPL-3.0-only](https://img.shields.io/badge/License-AGPL--3.0--only-blue?style=for-the-badge)](LICENSE)
 
 <p align="center">
   <a href="https://daily-english-mission-ten.vercel.app/presentation"><b>🎬 Presentation</b></a> •
@@ -357,16 +357,18 @@ nextjs, react, typescript, indexeddb, cybersecurity-education
 
 ## 🤝 Contributing
 
-Engineer Learning OS is a proprietary project. External code contributions are not accepted at this time.
+Engineer Learning OS is free software under the AGPL-3.0. External code contributions are not accepted at this time.
 Bug reports and feedback are welcome through [GitHub issues](https://github.com/eulogep/Engineer-Learning-OS/issues); for partnerships or licensing, contact [@eulogep](https://github.com/eulogep).
 
 ---
 
 ## 📄 License
 
-Copyright © 2026 Euloge Mabiala. **All rights reserved.** This software is proprietary; see [`LICENSE`](LICENSE).
+Copyright © 2026 Euloge Mabiala.
 
-Versions up to and including **v0.3.0** were published under the MIT License and remain available under those terms.
+Engineer Learning OS is free software: you can redistribute it and/or modify it under the terms of the **GNU Affero General Public License, version 3 only** (`AGPL-3.0-only`); see [`LICENSE`](LICENSE). It is distributed WITHOUT ANY WARRANTY. If you run a modified version for users over a network, the AGPL requires you to offer them its corresponding source code.
+
+License history and third-party attributions are in [`NOTICE`](NOTICE) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). Versions up to and including **v0.3.0** were published under the MIT License and remain available under those terms.
 
 <div align="center">
   <sub>Built with ❤️ for rigorous engineering education and lifelong mastery.</sub>

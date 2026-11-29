@@ -1,0 +1,31 @@
+Engineer Learning OS
+Copyright (C) 2026 Euloge Mabiala
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License as published by the Free
+Software Foundation, version 3 only (SPDX: AGPL-3.0-only).
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+The full license text is in the LICENSE file.
+
+Corresponding source: https://github.com/eulogep/Engineer-Learning-OS
+
+License history
+---------------
+- Versions up to and including v0.3.0: MIT License. Copies obtained under those
+  terms remain available under the MIT License.
+- Later versions until 2026-11-29: Engineer Learning OS Proprietary License.
+- From 2026-11-29 (branch feat/master-prompt-phase0 onward): AGPL-3.0-only,
+  by decision of the copyright holder (ADR-0004).
+
+Third-party code
+----------------
+Third-party packages keep their own licenses; see THIRD_PARTY_NOTICES.md and
+docs/legal/DEPENDENCY_LICENSES.md.
+
+No source code from LearnHarness (https://github.com/amosblomqvist/learnharness,
+AGPL-3.0-only) has been incorporated as of 2026-11-29. Any file adapted from it
+must keep its copyright and license notices, state that it was modified, and be
+listed in THIRD_PARTY_NOTICES.md with the upstream commit it came from.
