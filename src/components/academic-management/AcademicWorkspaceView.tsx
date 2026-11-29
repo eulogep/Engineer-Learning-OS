@@ -5,6 +5,15 @@ import Link from "next/link";
 import { Archive, ArchiveRestore, Download, ExternalLink, FileText, Link2, Plus, Trash2, Unlink, Upload } from "lucide-react";
 import { linkableDocuments, resolveDocumentLinks, suggestDocuments, toDocumentRef, type StudioDocumentRef } from "@/main/academic-documents";
 import {
+  CHAPTER_MASTERY_STORAGE_KEY,
+  CONFIDENCE_LABELS,
+  MASTERY_LABELS,
+  chapterEvidence,
+  estimateMastery,
+  loadStore,
+  type ChapterMasteryStore,
+} from "@/modules/chapter-mastery";
+import {
   ACADEMIC_WORKSPACE_STORAGE_KEY,
   CHAPTER_PROGRESS,
   PRIORITY_MODEL_VERSION,
@@ -27,6 +36,7 @@ import {
   searchSubjects,
   semesterAverage,
   serializeWorkspace,
+  setChapterNotions,
   setChapterProgress,
   setDocumentLinkChapter,
   setGradingRules,
@@ -75,12 +85,18 @@ function subscribe(onChange: () => void) {
 }
 
 /** Raw stored string; null during server rendering. */
-function useStoredRaw(): string | null {
+function useStoredRaw(key: string = ACADEMIC_WORKSPACE_STORAGE_KEY): string | null {
   return useSyncExternalStore(
     subscribe,
-    () => safeStorage()?.getItem(ACADEMIC_WORKSPACE_STORAGE_KEY) ?? "",
+    () => safeStorage()?.getItem(key) ?? "",
     () => null,
   );
+}
+
+/** Practice sessions and evidence (written by /academic/practice). Read-only here. */
+function useMasteryStore(): ChapterMasteryStore | null {
+  const raw = useStoredRaw(CHAPTER_MASTERY_STORAGE_KEY);
+  return useMemo(() => (raw === null ? null : loadStore(safeStorage()).store), [raw]);
 }
 
 function todayKey(): string {
@@ -161,6 +177,7 @@ export function AcademicWorkspaceView() {
   const raw = useStoredRaw();
   const loaded = useMemo(() => (raw === null ? null : loadWorkspace(safeStorage())), [raw]);
   const library = useStudioLibrary();
+  const mastery = useMasteryStore();
   const [errors, setErrors] = useState<readonly ValidationError[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
   const [selectedSemesterId, setSelectedSemesterId] = useState<string | null>(null);
@@ -401,7 +418,7 @@ export function AcademicWorkspaceView() {
             <div className="mt-4 space-y-3">
               {subjects.length === 0 ? <p className="text-sm text-slate-600">Aucune matière ne correspond.</p> : null}
               {subjects.map((subject) => (
-                <SubjectCard key={subject.id} workspace={workspace} subject={subject} apply={apply} today={today} library={library} />
+                <SubjectCard key={subject.id} workspace={workspace} subject={subject} apply={apply} today={today} library={library} mastery={mastery} />
               ))}
             </div>
           </Section>
@@ -501,12 +518,14 @@ function SubjectCard({
   apply,
   today,
   library,
+  mastery,
 }: {
   workspace: AcademicWorkspace;
   subject: Subject;
   apply: Apply;
   today: string;
   library: StudioLibrary;
+  mastery: ChapterMasteryStore | null;
 }) {
   const chapters = chaptersOf(workspace, subject.id);
   const documentCount = workspace.documentLinks.filter((link) => link.subjectId === subject.id).length;
@@ -571,9 +590,13 @@ function SubjectCard({
         </form>
 
         <div>
-          <h3 className="text-sm font-semibold text-slate-950">Chapitres <span className="font-normal text-slate-500">(progression déclarée, pas une mesure de maîtrise)</span></h3>
+          <h3 className="text-sm font-semibold text-slate-950">
+            Chapitres <span className="font-normal text-slate-500">(progression déclarée ; la maîtrise est estimée à partir de vos séances d'entraînement)</span>
+          </h3>
           <ul className="mt-2 space-y-2">
-            {chapters.map((chapter) => (
+            {chapters.map((chapter) => {
+              const estimate = estimateMastery(mastery ? chapterEvidence(mastery, chapter.id) : []);
+              return (
               <li key={chapter.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2">
                 <span className="text-sm">{chapter.order}. {chapter.title}</span>
                 <label className="flex items-center gap-2 text-xs text-slate-600">
@@ -588,8 +611,35 @@ function SubjectCard({
                     ))}
                   </select>
                 </label>
+                <div className="flex w-full flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2">
+                  <p className="text-xs text-slate-600" title={estimate.reasons.join(" ")}>
+                    Maîtrise estimée : <span className="font-semibold text-slate-900">{MASTERY_LABELS[estimate.level]}</span>
+                    {estimate.level === "NOT_EVALUATED" ? null : ` · confiance ${CONFIDENCE_LABELS[estimate.confidence]} · ${estimate.correctItems}/${estimate.answeredItems} bonnes réponses`}
+                  </p>
+                  <Link
+                    href={`/academic/practice?subject=${encodeURIComponent(subject.id)}&chapter=${encodeURIComponent(chapter.id)}`}
+                    className={ghostButtonClass}
+                  >
+                    S'entraîner sur ce chapitre
+                  </Link>
+                </div>
+                <form
+                  key={`${chapter.id}:${chapter.notions.join("|")}`}
+                  className="flex w-full flex-wrap gap-2"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    apply(setChapterNotions(workspace, chapter.id, formText(event.currentTarget, "notions")), "Notions enregistrées.");
+                  }}
+                >
+                  <label className="min-w-0 flex-1 text-xs text-slate-600">
+                    Notions clés (séparées par des virgules)
+                    <input name="notions" defaultValue={chapter.notions.join(", ")} placeholder="ex. encapsulation, TCP, UDP" className={`${inputClass} mt-1`} />
+                  </label>
+                  <button type="submit" className={`${ghostButtonClass} self-end`}>Enregistrer les notions</button>
+                </form>
               </li>
-            ))}
+              );
+            })}
           </ul>
           <form className="mt-2 flex flex-wrap gap-2" onSubmit={submit((form) => addChapter(workspace, ctx, subject.id, { title: formText(form, "title") }))}>
             <label className="min-w-0 flex-1">
