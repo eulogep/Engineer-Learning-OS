@@ -10,6 +10,7 @@
 import { execFile, execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import path from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -524,6 +525,8 @@ export function createServer(env: NodeJS.ProcessEnv = process.env): McpServer {
   return server;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Compare URLs, not a hand-built string: import.meta.url is percent-encoded, so a raw path
+// containing spaces or "~" (e.g. iCloud's "Mobile Documents/com~apple~CloudDocs") never matched.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   await createServer().connect(new StdioServerTransport());
 }

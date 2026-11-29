@@ -16,12 +16,16 @@ import { DailyEnglishRecordBridge } from "@/components/daily-mission/DailyEnglis
 import { ServiceWorkerRegistration } from "@/components/app-shell/ServiceWorkerRegistration";
 import { AgentAutoSync } from "@/components/learner-snapshot/AgentAutoSync";
 
+/** AGPL-3.0 §13: users interacting with the app must be offered its corresponding source. */
+const SOURCE_REPOSITORY_URL = "https://github.com/eulogep/Engineer-Learning-OS";
+
 type NavItem = { href: string; label: string; icon: LucideIcon };
 const navItems: NavItem[] = [
   { href: "/", label: "Aujourd’hui", icon: CalendarDays },
   { href: "/learn", label: "Apprendre", icon: BookOpenCheck },
   { href: "/studio", label: "Studio", icon: Brain },
   { href: "/review", label: "Réviser", icon: RotateCcw },
+  { href: "/academic", label: "Cursus", icon: GraduationCap },
   { href: "/subjects", label: "Matières", icon: LibraryBig },
   { href: "/semester", label: "Semestre", icon: CalendarRange },
   { href: "/sources", label: "Sources", icon: BookMarked },
@@ -101,6 +105,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="overflow-x-auto border-t border-slate-200/70 px-3 py-2 md:hidden"><Navigation pathname={pathname} horizontal /></div>
         </header>
         <main id="main-content" tabIndex={-1} className="mx-auto min-h-[calc(100vh-4rem)] max-w-7xl px-4 py-7 outline-none sm:px-6 sm:py-9 lg:px-9 lg:py-10">{children}</main>
+        <footer className="mx-auto max-w-7xl px-4 pb-8 text-xs text-slate-500 sm:px-6 lg:px-9">
+          Engineer Learning OS — logiciel libre sous licence{" "}
+          <a href={`${SOURCE_REPOSITORY_URL}/blob/main/LICENSE`} className="underline underline-offset-2 hover:text-slate-800">AGPL-3.0</a>
+          {" · "}
+          <a href={SOURCE_REPOSITORY_URL} className="underline underline-offset-2 hover:text-slate-800">Code source</a>
+        </footer>
       </div>
     </div>
   );

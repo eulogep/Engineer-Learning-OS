@@ -16,7 +16,7 @@
     "competency-tracking",
     "technical-english"
   ],
-  "license": "UNLICENSED",
+  "license": "AGPL-3.0-only",
   "private": true,
   "scripts": {
     "dev": "node scripts/vendor-ort.mjs && next dev --webpack -p 3000",
@@ -44,7 +44,6 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@hookform/resolvers": "^5.1.1",
     "@huggingface/transformers": "4.3.1",
-    "@mdxeditor/editor": "^3.39.1",
     "@modelcontextprotocol/sdk": "1.32.1",
     "@prisma/client": "^6.11.1",
     "@radix-ui/react-accordion": "^1.2.11",
