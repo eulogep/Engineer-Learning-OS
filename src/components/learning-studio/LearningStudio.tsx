@@ -33,6 +33,12 @@ function storage(): KeyValueStorage | null {
   try { return window.localStorage; } catch { return null; }
 }
 
+/** The Studio is client-only (ssr: false), so reading the URL at first render is safe. */
+function requestedDocumentId(): string | null {
+  const id = new URLSearchParams(window.location.search).get("doc")?.trim();
+  return id && id.length <= 200 ? id : null;
+}
+
 type Focus = { documentId: string; pageNumber: number; passageId: string } | null;
 
 function CitationChip({ citation, onOpen, documents }: { citation: StudioCitation; onOpen: (c: StudioCitation) => void; documents: readonly StudioDocument[] }) {
@@ -64,7 +70,9 @@ export function LearningStudio() {
   const [selected, setSelected] = useState<string[]>(SYNTHETIC_DOCUMENTS.map((document) => document.id));
   const [center, setCenter] = useState<"TUTOR" | "EXAM">("TUTOR");
   const [examActive, setExamActive] = useState(false);
-  const [openId, setOpenId] = useState(SYNTHETIC_DOCUMENTS[0].id);
+  // `/studio?doc=<id>` (e.g. from the academic workspace) opens that document once the library
+  // is loaded; unknown ids fall back to the first synthetic document via `openDocument`.
+  const [openId, setOpenId] = useState(() => requestedDocumentId() ?? SYNTHETIC_DOCUMENTS[0].id);
   const [focus, setFocus] = useState<Focus>(null);
   const [query, setQuery] = useState("");
   const [question, setQuestion] = useState("");
