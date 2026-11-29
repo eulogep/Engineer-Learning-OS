@@ -22,6 +22,7 @@ const navItems: NavItem[] = [
   { href: "/learn", label: "Apprendre", icon: BookOpenCheck },
   { href: "/studio", label: "Studio", icon: Brain },
   { href: "/review", label: "Réviser", icon: RotateCcw },
+  { href: "/academic", label: "Cursus", icon: GraduationCap },
   { href: "/subjects", label: "Matières", icon: LibraryBig },
   { href: "/semester", label: "Semestre", icon: CalendarRange },
   { href: "/sources", label: "Sources", icon: BookMarked },
