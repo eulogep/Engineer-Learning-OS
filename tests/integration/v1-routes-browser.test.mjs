@@ -9,7 +9,7 @@ import { once } from "node:events";
 const ORIGIN = process.env.ELOS_ROUTE_TEST_ORIGIN ?? "http://127.0.0.1:3100";
 const CHROME = process.env.ELOS_TEST_CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const ROUTES = [
-  "/", "/daily-english", "/data", "/evidence", "/learn", "/learn/deep-mastery-csv",
+  "/", "/academic", "/daily-english", "/data", "/evidence", "/learn", "/learn/deep-mastery-csv",
   "/learn/excel-csv-foundations-level-1", "/learn/excel-csv-foundations-level-1/held-out",
   "/learn/professional-scenarios/industrial-data-anomaly-report",
   "/learn/runtime-demo", "/learn/technical-english", "/learn/visual-lab", "/notebooklm",
@@ -253,6 +253,93 @@ test("all V1 routes render accessibly with external network disabled and cached 
     await chrome.waitFor("/data");
     assert.ok((await chrome.evaluate("document.body.innerText.includes('Sauvegarde et état du système')")));
     assert.equal(await chrome.evaluate(`Boolean(document.querySelector("[data-nextjs-dialog]"))`), false);
+  } finally {
+    await chrome.close();
+  }
+});
+
+test("academic workspace: create a subject, link a Studio document, open it in the Studio", async () => {
+  const chrome = await openChrome();
+  const passage = "Un VLAN synthétique isole des machines de test sur un même commutateur virtuel.";
+  try {
+    await chrome.send("Page.navigate", { url: ORIGIN + "/academic" }, chrome.sessionId);
+    await chrome.waitFor("/academic");
+    await chrome.waitForText("Mon cursus");
+
+    // Uncontrolled forms: fill named fields, then submit like a user would.
+    const fill = (selector, values) => chrome.evaluate(`(() => {
+      const form = [...document.querySelectorAll("form")].find((candidate) => candidate.matches(${JSON.stringify(selector)}));
+      if (!form) throw new Error("form not found: " + ${JSON.stringify(selector)});
+      for (const [name, value] of Object.entries(${JSON.stringify(values)})) form.elements.namedItem(name).value = value;
+      form.requestSubmit();
+    })()`);
+    await fill("form:has(input[name=startsOn]):not(:has(select[name=yearId]))", { label: "Année E2E", startsOn: "2026-09-01", endsOn: "2027-08-31" });
+    await chrome.waitForText("Année créée.");
+    await fill("form:has(select[name=yearId])", { label: "Semestre E2E", startsOn: "2026-09-01", endsOn: "2027-01-31" });
+    await chrome.waitForText("Semestre créé.");
+    await fill("form:has(input[name=code])", { title: "Réseaux E2E", coefficient: "2" });
+    await chrome.waitForText("Matière créée.");
+
+    // Synthetic document in the Studio library (same IndexedDB schema as browser-library.ts).
+    await chrome.evaluate(`new Promise((resolve, reject) => {
+      const request = indexedDB.open("engineer-learning-os-studio", 3);
+      request.onupgradeneeded = () => {
+        if (!request.result.objectStoreNames.contains("documents")) request.result.createObjectStore("documents", { keyPath: "id" });
+        if (!request.result.objectStoreNames.contains("originals")) request.result.createObjectStore("originals");
+      };
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const db = request.result;
+        const transaction = db.transaction("documents", "readwrite");
+        transaction.objectStore("documents").put({
+          id: "e2e-doc-1", title: "Support synthétique E2E", subjectId: "perso-reseaux-e2e", subjectLabel: "Réseaux E2E",
+          chapter: "VLAN", docType: "COURS", version: 1, synthetic: true, classification: "PERSONAL", unit: "page",
+          importedAt: "2026-11-29T10:00:00.000Z",
+          pages: [{ pageNumber: 1, passages: [{ id: "p1", text: ${JSON.stringify(passage)} }] }],
+        });
+        transaction.oncomplete = () => { db.close(); resolve(true); };
+        transaction.onerror = () => reject(transaction.error);
+      };
+    })`);
+
+    await chrome.evaluate("location.reload()");
+    await chrome.waitFor("/academic");
+    await chrome.waitForText("Réseaux E2E");
+    await chrome.evaluate(`document.querySelectorAll("details").forEach((details) => { details.open = true; })`);
+    await chrome.waitForText("Rattacher « Support synthétique E2E »");
+    await chrome.evaluate(`[...document.querySelectorAll("button")].find((button) => button.textContent.includes("Rattacher « Support synthétique E2E »")).click()`);
+    await chrome.waitForText("« Support synthétique E2E » rattaché.");
+
+    const stored = JSON.parse(await chrome.evaluate(`localStorage.getItem("engineer-learning-os:academic-management:v1")`));
+    assert.equal(stored.schemaVersion, 2);
+    assert.deepEqual(stored.documentLinks.map((link) => [link.documentId, link.documentTitle, link.chapterId]), [["e2e-doc-1", "Support synthétique E2E", null]]);
+    // The document itself is never copied into the academic workspace.
+    assert.equal(JSON.stringify(stored).includes(passage), false);
+
+    // MASTER PROMPT §27: no horizontal overflow on phone and tablet widths, subject expanded.
+    for (const width of [320, 375, 390, 430, 768]) {
+      await chrome.send("Emulation.setDeviceMetricsOverride", { width, height: 800, deviceScaleFactor: 2, mobile: width < 768 }, chrome.sessionId);
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      const overflow = await chrome.evaluate("document.documentElement.scrollWidth - window.innerWidth");
+      assert.ok(overflow <= 0, `/academic overflows by ${overflow}px at ${width}px`);
+    }
+    await chrome.send("Emulation.clearDeviceMetricsOverride", {}, chrome.sessionId);
+
+    const href = await chrome.evaluate(`document.querySelector('a[href^="/studio?doc="]')?.getAttribute("href")`);
+    assert.equal(href, "/studio?doc=e2e-doc-1");
+    chrome.events.exceptions.length = 0;
+    chrome.events.consoleErrors.length = 0;
+    await chrome.evaluate(`document.querySelector('a[href="/studio?doc=e2e-doc-1"]').click()`);
+    await chrome.waitFor("/studio");
+    await chrome.waitForText(passage);
+    assert.deepEqual(chrome.events.exceptions, [], "studio runtime exceptions");
+    assert.deepEqual(chrome.events.consoleErrors, [], "studio console errors");
+
+    // Negative control: without ?doc= the Studio opens its default document, not ours.
+    await chrome.send("Page.navigate", { url: ORIGIN + "/studio" }, chrome.sessionId);
+    await chrome.waitFor("/studio");
+    await chrome.waitForText("Support synthétique E2E"); // listed in the library once loaded
+    assert.equal(await chrome.evaluate(`document.body.innerText.includes(${JSON.stringify(passage)})`), false);
   } finally {
     await chrome.close();
   }

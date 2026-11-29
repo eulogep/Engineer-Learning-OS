@@ -7,3 +7,6 @@
 | 2026-11-29 | `~/Developer/Engineer-Learning-OS` | `npx tsc --noEmit` | exit 0 (7 s) |
 | 2026-11-29 | `~/Developer/Engineer-Learning-OS` | `npm run lint` | exit 0 |
 | 2026-11-29 | `~/Developer/Engineer-Learning-OS` | `npm run test:ci` | **742/742** (dont 33 nouveaux tests `academic-management`), exit 0 |
+| 2026-11-29 | `feat/academic-documents` | `npm run test:ci` | **755/755** (13 nouveaux) |
+| 2026-11-29 | `feat/academic-documents` | `node --test tests/integration/v1-routes-browser.test.mjs` (serveur de production sur 127.0.0.1:3100, Chrome headless) | 2/2 : routes, dont `/academic` (accessibilité, aucune requête externe), et scénario E2E cursus ↔ Studio |
+| 2026-11-29 | `feat/academic-documents` | typecheck, lint, build | exit 0 |
