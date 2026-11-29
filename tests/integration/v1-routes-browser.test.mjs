@@ -416,7 +416,11 @@ test("chapter practice: notions + linked documents → cited quiz → evidence �
     const session = started.sessions[0];
     assert.equal(session.status, "IN_PROGRESS");
     assert.ok(session.items.length >= 2);
-    assert.ok(session.items.every((item) => item.choices.includes(item.expected) && item.answer === null && item.sources.length > 0));
+    assert.ok(session.items.every((item) => item.answer === null && item.sources.length > 0 && item.hints.length === 3));
+    assert.ok(session.items.filter((item) => item.kind === "CHOICE").every((item) => item.choices.includes(item.expected)));
+    const openItems = session.items.filter((item) => item.kind === "OPEN");
+    assert.equal(openItems.length, 2, "four notions → two open questions");
+    assert.equal(session.items[0].kind, "CHOICE");
     // The expected answer is committed but not displayed before answering.
     assert.equal(await chrome.evaluate(`document.body.innerText.includes("Réponse attendue")`), false);
     for (const width of [320, 375, 390, 430, 768]) {
@@ -427,23 +431,56 @@ test("chapter practice: notions + linked documents → cited quiz → evidence �
     }
     await chrome.send("Emulation.clearDeviceMetricsOverride", {}, chrome.sessionId);
 
+    // React-controlled textarea: set the value through the native setter so onChange fires.
+    const typeExplanation = (text) => chrome.evaluate(`(() => {
+      const area = document.querySelector('textarea[name=explanation]');
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(area, ${JSON.stringify(text)});
+      area.dispatchEvent(new Event("input", { bubbles: true }));
+    })()`);
+    let openSeen = 0;
     for (const [index, item] of session.items.entries()) {
-      const answer = index === 0 ? item.choices.find((option) => option !== item.expected) : item.expected;
-      await chrome.evaluate(`[...document.querySelectorAll('input[name=choice]')].find((input) => input.value === ${JSON.stringify(answer)}).click()`);
-      await click("Valider ma réponse");
-      await chrome.waitForText(index === 0 ? "Réponse incorrecte" : "Bonne réponse");
-      await chrome.waitForText("Réponse attendue : " + item.expected);
+      if (item.kind === "CHOICE") {
+        if (index === 0) {
+          await click("Demander un indice (1/3)");
+          await chrome.waitForText("Indice 1 : " + item.hints[0]);
+        }
+        const answer = index === 0 ? item.choices.find((option) => option !== item.expected) : item.expected;
+        await chrome.evaluate(`[...document.querySelectorAll('input[name=choice]')].find((input) => input.value === ${JSON.stringify(answer)}).click()`);
+        await click("Valider ma réponse");
+        await chrome.waitForText(index === 0 ? "Réponse incorrecte" : "Bonne réponse");
+        await chrome.waitForText("Réponse attendue : " + item.expected);
+      } else {
+        const first = openSeen === 0;
+        openSeen += 1;
+        await typeExplanation(first ? "Je ne sais pas vraiment." : item.expected);
+        await click("Valider ma réponse");
+        await chrome.waitForText(first ? "Pas encore acquis" : "Réussi : 100 % des idées clés");
+        await chrome.waitForText("Idées manquantes");
+        await chrome.waitForText("Définition de référence");
+        if (first) {
+          await click("Contester cette correction");
+          await chrome.waitForText("Correction contestée");
+        }
+      }
       assert.ok(await chrome.evaluate(`Boolean(document.querySelector('a[href^="/studio?doc=e2e-"]'))`), "the source is linked");
       await click(index === session.items.length - 1 ? "Voir le bilan" : "Question suivante");
     }
-    await chrome.waitForText("Bilan : " + (session.items.length - 1) + "/" + session.items.length);
+    const fullyRight = session.items.length - 2; // first choice wrong, first open not acquired
+    await chrome.waitForText(`Bilan : ${fullyRight}/${session.items.length} réponse`);
 
     const done = await readJson(STORE);
     assert.equal(done.sessions[0].status, "COMPLETED");
     assert.equal(done.evidence.length, 1);
-    assert.deepEqual([done.evidence[0].itemCount, done.evidence[0].correctCount, done.evidence[0].skill], [session.items.length, session.items.length - 1, "RECOGNITION"]);
+    assert.deepEqual(
+      [done.evidence[0].itemCount, done.evidence[0].correctCount, done.evidence[0].hintsUsed, done.evidence[0].assistance, done.evidence[0].skills.EXPLANATION.items],
+      [session.items.length, fullyRight, 1, "HINTS", 2],
+    );
+    assert.equal(done.contests.length, 1);
+    assert.equal(done.sessions[0].items.find((item) => item.kind === "OPEN").credit, 0, "a contest never changes the score");
     assert.ok(done.evidence[0].sourceDocumentIds.every((id) => id.startsWith("e2e-syn-reseaux")));
-    await chrome.waitForText("chapter-mastery-v1");
+    await chrome.waitForText("chapter-mastery-v2");
+    await chrome.waitForText("Explication sans aide");
+    await chrome.waitForText("correction contestée");
     assert.deepEqual(chrome.events.exceptions, [], "practice runtime exceptions");
     assert.deepEqual(chrome.events.consoleErrors, [], "practice console errors");
 
