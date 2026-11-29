@@ -127,7 +127,7 @@ describe("academic management — schema v1 → v2 migration", () => {
     const parsed = parseWorkspaceExport(text);
     assert.equal(parsed.ok, true);
     if (!parsed.ok) return;
-    assert.equal(parsed.workspace.schemaVersion, 2);
+    assert.equal(parsed.workspace.schemaVersion, 3);
     assert.deepEqual(parsed.workspace.documentLinks, []);
     assert.equal(parsed.workspace.subjects.length, 2);
   });
@@ -136,7 +136,7 @@ describe("academic management — schema v1 → v2 migration", () => {
     const store = new Map([[ACADEMIC_WORKSPACE_STORAGE_KEY, JSON.stringify(v1Payload())]]);
     const loaded = loadWorkspace({ getItem: (key) => store.get(key) ?? null, setItem: () => undefined });
     assert.equal(loaded.status, "LOADED");
-    assert.equal(loaded.workspace.schemaVersion, 2);
+    assert.equal(loaded.workspace.schemaVersion, 3);
     assert.equal(loaded.workspace.chapters.length, 3);
   });
 

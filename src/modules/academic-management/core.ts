@@ -298,7 +298,7 @@ export function addChapter(workspace: AcademicWorkspace, ctx: DomainContext, sub
   if (errors.length) return fail(errors);
   const siblings = chaptersOf(workspace, subjectId);
   const order = siblings.length ? siblings[siblings.length - 1].order + 1 : 1;
-  const chapter: Chapter = { id: ctx.newId(), subjectId, title, order, progress: "NOT_STARTED" };
+  const chapter: Chapter = { id: ctx.newId(), subjectId, title, order, progress: "NOT_STARTED", notions: [] };
   return commit(workspace, { chapters: [...workspace.chapters, chapter] });
 }
 
@@ -308,6 +308,34 @@ export function setChapterProgress(workspace: AcademicWorkspace, chapterId: stri
   if (!chapter) return fail([err("chapterId", "UNKNOWN_CHAPTER", "Chapitre introuvable.")]);
   if (chapter.progress === progress) return { ok: true, workspace };
   return commit(workspace, { chapters: workspace.chapters.map((candidate) => (candidate.id === chapterId ? { ...candidate, progress } : candidate)) });
+}
+
+export const MAX_NOTIONS_PER_CHAPTER = 30;
+const MAX_NOTION_CHARS = 80;
+
+/**
+ * Replaces the key notions of a chapter. Accepts an array or a comma/semicolon/newline
+ * separated string; trims, collapses spaces and removes case-insensitive duplicates.
+ */
+export function setChapterNotions(workspace: AcademicWorkspace, chapterId: string, input: unknown): MutationResult {
+  const chapter = workspace.chapters.find((candidate) => candidate.id === chapterId);
+  if (!chapter) return fail([err("chapterId", "UNKNOWN_CHAPTER", "Chapitre introuvable.")]);
+  const raw = Array.isArray(input) ? input : typeof input === "string" ? input.split(/[,;\n]/) : null;
+  if (raw === null) return fail([err("notions", "INVALID_NOTIONS", "Liste de notions invalide.")]);
+  const notions: string[] = [];
+  const seen = new Set<string>();
+  for (const item of raw) {
+    const notion = cleanText(item);
+    if (!notion) continue;
+    if (notion.length > MAX_NOTION_CHARS) return fail([err("notions", "NOTION_TOO_LONG", `Une notion dépasse ${MAX_NOTION_CHARS} caractères.`)]);
+    const key = notion.toLocaleLowerCase("fr");
+    if (seen.has(key)) continue;
+    seen.add(key);
+    notions.push(notion);
+  }
+  if (notions.length > MAX_NOTIONS_PER_CHAPTER) return fail([err("notions", "TOO_MANY_NOTIONS", `Au plus ${MAX_NOTIONS_PER_CHAPTER} notions par chapitre.`)]);
+  if (notions.length === chapter.notions.length && notions.every((notion, index) => notion === chapter.notions[index])) return { ok: true, workspace };
+  return commit(workspace, { chapters: workspace.chapters.map((candidate) => (candidate.id === chapterId ? { ...candidate, notions } : candidate)) });
 }
 
 export function chaptersOf(workspace: AcademicWorkspace, subjectId: string): Chapter[] {
