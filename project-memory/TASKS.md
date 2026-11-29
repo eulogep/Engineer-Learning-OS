@@ -14,4 +14,5 @@
 | T-ELOS-006 | Modèle de maîtrise v1 | PARTIAL : `chapter-mastery-v1` (QCM, ADR-0006) ; difficulté, indices et transfert restent à couvrir |
 | T-ELOS-007 | Conformité AGPL complète | NOT STARTED |
 | T-ELOS-008 | Projeter les preuves de chapitre vers l'historique canonique (`learning-history`) | NOT STARTED (ADR-0006) |
-| T-ELOS-009 | Exercices au-delà du QCM : questions ouvertes avec grille, indices gradués, Feynman (§17) | NOT STARTED |
+| T-ELOS-009 | Exercices au-delà du QCM : questions ouvertes avec grille, indices gradués, contestations (§17, §19) | VERIFIED (branche `feat/open-recall-hints`, non fusionnée) |
+| T-ELOS-010 | Exercices d'application (calcul, étude de cas, code) avec correction vérifiable : seuls capables d'atteindre « Application autonome » | NOT STARTED |

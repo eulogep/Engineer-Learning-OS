@@ -13,3 +13,6 @@
 | 2026-11-29 | `feat/chapter-practice-evidence` | `npm run test:ci` | **782/782** (27 nouveaux) |
 | 2026-11-29 | `feat/chapter-practice-evidence` | `node --test tests/integration/v1-routes-browser.test.mjs` | 3/3 (balayage des routes avec `/academic/practice`, scénario documents, scénario entraînement) |
 | 2026-11-29 | `feat/chapter-practice-evidence` | typecheck, lint, build | exit 0 |
+| 2026-11-30 | `feat/open-recall-hints` | `npm run test:ci` | **791/791** |
+| 2026-11-30 | `feat/open-recall-hints` | `node --test tests/integration/v1-routes-browser.test.mjs` | 3/3 |
+| 2026-11-30 | `feat/open-recall-hints` | typecheck, lint, build | exit 0 |

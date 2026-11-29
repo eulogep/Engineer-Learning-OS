@@ -27,7 +27,8 @@ Dernière mise à jour : 2026-11-29
 
 ## Branches
 
-- `feat/chapter-practice-evidence` (empilée sur `feat/academic-documents`) : entraînement par chapitre, preuves et estimation de maîtrise (T-ELOS-002, ADR-0006).
+- `feat/open-recall-hints` (empilée sur `feat/chapter-practice-evidence`) : questions ouvertes, indices gradués, contestations, `chapter-mastery-v2` (T-ELOS-009).
+- `feat/chapter-practice-evidence` (PR #37, empilée sur `feat/academic-documents`) : entraînement par chapitre, preuves et estimation de maîtrise (T-ELOS-002, ADR-0006).
 - `feat/academic-documents` (PR #36, CI verte, empilée sur la suivante) : rattachement des documents du Studio aux matières et chapitres (T-ELOS-001).
 
 - `feat/master-prompt-phase0` (PR #35, CI verte) : domaine `academic-management`, `/academic`, correction du point d'entrée MCP, passage en AGPL, retrait de `@mdxeditor/editor`, docs d'audit et juridiques, `project-memory/`.

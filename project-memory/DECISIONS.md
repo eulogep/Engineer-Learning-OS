@@ -17,3 +17,4 @@ Ne jamais effacer une entrée. Pour revenir sur une décision, ajouter une entr�
 | 2026-11-29 | Nom du produit inchangé en attendant la décision du titulaire | PENDING_OWNER | RISK_REGISTER R3 |
 | 2026-11-29 | `project-memory/` versionné (MASTER PROMPT §38), **sans données personnelles, chemins locaux ni secrets** ; les rapports d'agent restent locaux (AGENTS.md) | ACCEPTED | Ce journal |
 | 2026-11-29 | Preuves de chapitre dans un module dédié `chapter-mastery` (pas dans le registre canonique fermé) ; modèle `chapter-mastery-v1` plafonné à « Compréhension partielle » pour des QCM | ACCEPTED | ADR-0006 |
+| 2026-11-30 | Questions ouvertes corrigées par grille déterministe ; indices à crédit dégressif ; contestations sans effet sur le score ; `chapter-mastery-v2` ; plafond maintenu (expliquer ≠ appliquer) | ACCEPTED | ADR-0006 rév. 2 |
