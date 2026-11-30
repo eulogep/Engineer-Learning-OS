@@ -33,3 +33,4 @@ Dernière mise à jour : 2026-11-29
 
 - `main` contient T-ELOS-000 à T-ELOS-005 et T-ELOS-009 (PR #35, #38 à #42 fusionnées le 2026-11-30) : cursus, documents, entraînement, questions ouvertes, sécurité de l'API, SQLite, FSRS-6.
 - `feat/csp-full` : CSP complète sans nonce (ADR-0010).
+- `feat/carnet-etoile` (PR ouverte, validée par le titulaire) : identité « Carnet étoilé », carte du savoir sur Progrès, accueil et séance restylés (`docs/product/DESIGN_SYSTEM.md`).

@@ -2,6 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { openChrome } from "./support/chrome.mjs";
 
+/**
+ * These journeys write synthetic learner documents, which the app syncs into the server's SQLite
+ * database. Point ELOS_ROUTE_TEST_ORIGIN at a server started on a fresh throwaway database
+ * (`ELOS_LOCAL_DATABASE_PATH=/tmp/x.db node scripts/setup-local-db.mjs`), never at prisma/dev.db:
+ * the fixtures would reach the learner's real browser, and a second run fails on leftover data.
+ */
 const ORIGIN = process.env.ELOS_ROUTE_TEST_ORIGIN ?? "http://127.0.0.1:3100";
 const ROUTES = [
   "/", "/academic", "/academic/practice", "/daily-english", "/data", "/evidence", "/learn", "/learn/deep-mastery-csv",

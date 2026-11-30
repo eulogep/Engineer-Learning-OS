@@ -23,6 +23,7 @@ Au 2026-11-30, **aucun test utilisateur n'a été mené** : il n'existe aucune d
 | [USER_JOURNEYS](USER_JOURNEYS.md) | Parcours et premier bénéfice |
 | [UX_AUDIT](UX_AUDIT.md) | Problèmes observés, gravité, corrections |
 | [UX_WRITING](UX_WRITING.md) | Ton, glossaire, termes interdits |
+| [DESIGN_SYSTEM](DESIGN_SYSTEM.md) | Identité « Carnet étoilé » : jetons, typographie, états d'étoile, contrastes |
 | [ONBOARDING](ONBOARDING.md) | Démarrage progressif |
 | [USER_TEST_PROTOCOL](USER_TEST_PROTOCOL.md) | Protocole de tests utilisateurs |
 | [USER_FEEDBACK](USER_FEEDBACK.md) | Retours collectés (aucun à ce jour) |

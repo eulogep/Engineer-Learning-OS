@@ -13,14 +13,14 @@ export default function TodayPage() {
   const today = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
   return (
     <div className="space-y-8">
-      <section aria-labelledby="today-heading" className="space-y-3">
-        <p className="text-sm font-medium capitalize text-slate-500">{today}</p>
-        <h1 id="today-heading" className="max-w-3xl text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
+      <section aria-labelledby="today-heading" className="space-y-2">
+        <p className="font-hand text-2xl text-clay first-letter:uppercase">{today}</p>
+        <h1 id="today-heading" className="max-w-3xl font-display text-3xl font-bold leading-tight tracking-tight text-slate-950 sm:text-4xl">
           Ne révise plus au hasard : voici quoi faire aujourd’hui.
         </h1>
       </section>
       <TodayPlanCard />
-      <h2 className="pt-2 text-sm font-semibold uppercase tracking-[0.16em] text-slate-500">Autres activités</h2>
+      <h2 className="border-t border-rule pt-6 font-hand text-3xl text-slate-800">Autres activités</h2>
       <SemesterTodayCard />
       <TodayMissionCard />
       <RuntimeResumeCard />
@@ -38,12 +38,12 @@ export default function TodayPage() {
         <TodayReviewCard />
       </section>
       <PedagogicalNextActionCard />
-      <Card className="overflow-hidden border-slate-200/80 bg-slate-950 text-white shadow-sm">
+      <Card className="overflow-hidden border-0 bg-night text-[#e8ecf5] shadow-none">
         <CardContent className="grid gap-6 p-6 sm:grid-cols-[1fr_auto] sm:items-center sm:p-7">
           <div className="space-y-3">
-            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300"><Sparkles className="size-4" aria-hidden="true" />Progression</p>
-            <h2 className="text-xl font-semibold">Ta progression reste reliée à des preuves réelles.</h2>
-            <p className="max-w-2xl text-sm leading-6 text-slate-300">Vois ce que tu maîtrises et pourquoi : chaque niveau s’appuie sur des exercices réels, sans score artificiel.</p>
+            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-starlight"><Sparkles className="size-4" aria-hidden="true" />Progression</p>
+            <h2 className="font-display text-xl font-bold">Ta progression reste reliée à des preuves réelles.</h2>
+            <p className="max-w-2xl text-sm leading-6 text-moon">Vois ce que tu maîtrises et pourquoi : chaque niveau s’appuie sur des exercices réels, sans score artificiel.</p>
           </div>
           <Button asChild variant="secondary"><Link href="/progress">Voir mes progrès</Link></Button>
         </CardContent>
