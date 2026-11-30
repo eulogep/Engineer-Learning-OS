@@ -103,7 +103,7 @@ export async function syncDocument(deps: SyncDeps, kind: LearnerDocumentKind, at
       const backupKey = `${kind.storageKey}:conflict:${now}`;
       deps.storage.setItem(backupKey, local ?? "");
       if (deps.storage.getItem(backupKey) !== (local ?? "")) {
-        writeSyncMeta(deps, kind, { status: "REJECTED", message: "Copie locale impossible à préserver : synchronisation suspendue, rien n'a été remplacé." });
+        writeSyncMeta(deps, kind, { status: "REJECTED", message: "Ta copie n'a pas pu être mise de côté : la sauvegarde est suspendue et rien n'a été remplacé." });
         return "REJECTED";
       }
       deps.storage.setItem(kind.storageKey, action.payload);
@@ -113,7 +113,7 @@ export async function syncDocument(deps: SyncDeps, kind: LearnerDocumentKind, at
         serverRevision: action.revision,
         lastSyncedAt: now,
         conflictBackupKey: backupKey,
-        message: "La version de la base, plus récente, a été gardée. Votre copie locale est conservée.",
+        message: "Une version plus récente, enregistrée depuis un autre navigateur, a été gardée. Ta copie est conservée : tu peux la télécharger.",
       });
       deps.announce(LEARNER_DOCUMENTS_CHANGED_EVENT);
       return "CONFLICT_RESOLVED";
@@ -123,7 +123,7 @@ export async function syncDocument(deps: SyncDeps, kind: LearnerDocumentKind, at
       try {
         document = JSON.parse(local ?? "null");
       } catch {
-        writeSyncMeta(deps, kind, { status: "REJECTED", message: "Données locales illisibles : elles ne sont pas envoyées." });
+        writeSyncMeta(deps, kind, { status: "REJECTED", message: "Données illisibles dans ce navigateur : elles ne sont pas sauvegardées." });
         return "REJECTED";
       }
       let response: Pick<Response, "status" | "json">;
@@ -146,7 +146,7 @@ export async function syncDocument(deps: SyncDeps, kind: LearnerDocumentKind, at
       if (response.status === 409 && attempt === 0) return syncDocument(deps, kind, 1);
       if (response.status === 422 || response.status === 400 || response.status === 413) {
         const body = (await response.json().catch(() => ({}))) as { error?: string };
-        writeSyncMeta(deps, kind, { status: "REJECTED", dirty: true, message: body.error ?? "Document refusé par la base." });
+        writeSyncMeta(deps, kind, { status: "REJECTED", dirty: true, message: body.error ?? "Sauvegarde refusée : au moins une donnée est invalide." });
         return "REJECTED";
       }
       writeSyncMeta(deps, kind, { status: "OFFLINE", dirty: true });

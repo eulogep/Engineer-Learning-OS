@@ -51,7 +51,7 @@ test("learner store: a change reaches SQLite and is restored in a fresh browser"
     assert.equal((await fetch(server.origin + "/api/learner-store/academic-workspace")).status, 404);
 
     await createYear(first, server.origin, "Année synchronisée");
-    await first.waitForText("Enregistré dans la base locale (révision");
+    await first.waitForText("Sauvegardé sur cet ordinateur.");
     const stored = await (await fetch(server.origin + "/api/learner-store/academic-workspace")).json();
     assert.equal(stored.document.years[0].label, "Année synchronisée");
     assert.equal(stored.document.schemaVersion, 3);
@@ -63,7 +63,7 @@ test("learner store: a change reaches SQLite and is restored in a fresh browser"
     await second.send("Page.navigate", { url: server.origin + "/academic" }, second.sessionId);
     await second.waitFor("/academic");
     await second.waitForText("Année synchronisée");
-    await second.waitForText("Enregistré dans la base locale (révision");
+    await second.waitForText("Sauvegardé sur cet ordinateur.");
     const cached = JSON.parse(await second.evaluate(`localStorage.getItem("engineer-learning-os:academic-management:v1")`));
     assert.equal(cached.years[0].label, "Année synchronisée");
   } finally {
@@ -80,7 +80,7 @@ test("learner store: without a database the app keeps working in browser-only mo
   try {
     assert.equal((await fetch(server.origin + "/api/learner-store/academic-workspace")).status, 503);
     await createYear(chrome, server.origin, "Année hors base");
-    await chrome.waitForText("Base locale indisponible");
+    await chrome.waitForText("Sauvegarde sur l'ordinateur indisponible");
     const cached = JSON.parse(await chrome.evaluate(`localStorage.getItem("engineer-learning-os:academic-management:v1")`));
     assert.equal(cached.years[0].label, "Année hors base");
     const meta = JSON.parse(await chrome.evaluate(`localStorage.getItem("engineer-learning-os:academic-management:v1:sync")`));
