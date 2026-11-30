@@ -11,14 +11,20 @@
  * - FSRS_4_5: the FSRS-4.5 memory model with its published default parameters
  *   (open-spaced-repetition, MIT). Personal parameters would require an
  *   optimiser and enough history; defaults are a fair, reproducible baseline.
+ * - FSRS_6: FSRS-6 through ts-fsrs (MIT) with its 21 default parameters; it also
+ *   uses the "Hard" rating when the log records a PARTIAL recall.
  *
  * Limits: the log mixes flashcard ratings and quiz answers; first reviews give
  * no prediction; small logs give unstable scores. This compares predictions, it
  * does not prove a better learning outcome.
  */
 
-export type ReviewEvent = Readonly<{ itemId: string; at: number; success: boolean }>;
-export type SchedulerId = "CURRENT_V1" | "FSRS_4_5";
+import { fsrs6Next, fsrs6Retrievability, type Fsrs6Outcome } from "./fsrs6.ts";
+import type { Card } from "ts-fsrs";
+
+/** `outcome` refines `success` when known (flashcards): PARTIAL is a success recalled with effort. */
+export type ReviewEvent = Readonly<{ itemId: string; at: number; success: boolean; outcome?: Fsrs6Outcome }>;
+export type SchedulerId = "CURRENT_V1" | "FSRS_4_5" | "FSRS_6";
 export type ReplayScore = Readonly<{ scheduler: SchedulerId; predictions: number; logLoss: number; brier: number; meanPredicted: number; observedRecall: number }>;
 export type ReplayReport = Readonly<{ items: number; events: number; predictions: number; enough: boolean; scores: readonly ReplayScore[] }>;
 
@@ -85,15 +91,19 @@ export function replaySchedulers(events: readonly ReviewEvent[]): ReplayReport {
   for (const event of events) if (Number.isFinite(event.at)) byItem.set(event.itemId, [...(byItem.get(event.itemId) ?? []), event]);
   const leitner: { p: number; y: number }[] = [];
   const fsrs: { p: number; y: number }[] = [];
+  const fsrs6: { p: number; y: number }[] = [];
   for (const history of byItem.values()) {
     history.sort((a, b) => a.at - b.at);
     let interval = 0;
     let memory: FsrsMemory | null = null;
+    let card6: Card | null = null;
     let last = 0;
     for (const event of history) {
       const grade: Grade = event.success ? 3 : 1;
+      const outcome: Fsrs6Outcome = event.outcome ?? (event.success ? "SUCCESS" : "FAIL");
       if (memory === null) {
         memory = fsrsInit(grade);
+        card6 = fsrs6Next(null, event.at, outcome);
         interval = leitnerNext(0, event.success);
         last = event.at;
         continue;
@@ -103,7 +113,9 @@ export function replaySchedulers(events: readonly ReviewEvent[]): ReplayReport {
       const y = event.success ? 1 : 0;
       leitner.push({ p: Math.pow(0.9, elapsed / interval), y });
       fsrs.push({ p: fsrsRetrievability(elapsed, memory.stability), y });
+      fsrs6.push({ p: fsrs6Retrievability(card6!, event.at), y });
       memory = fsrsUpdate(memory, elapsed, grade);
+      card6 = fsrs6Next(card6, event.at, outcome);
       interval = leitnerNext(interval, event.success);
       last = event.at;
     }
@@ -113,7 +125,7 @@ export function replaySchedulers(events: readonly ReviewEvent[]): ReplayReport {
     events: events.length,
     predictions: fsrs.length,
     enough: fsrs.length >= MIN_PREDICTIONS,
-    scores: [score("CURRENT_V1", leitner), score("FSRS_4_5", fsrs)],
+    scores: [score("CURRENT_V1", leitner), score("FSRS_4_5", fsrs), score("FSRS_6", fsrs6)],
   };
 }
 
