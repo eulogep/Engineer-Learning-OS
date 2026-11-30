@@ -18,6 +18,8 @@ None as of 2026-11-29. Any file copied or adapted from another project must be l
 | `caniuse-lite` | CC-BY-4.0 | Browser-support data; requires attribution: "Data from caniuse.com by Alexis Deveria, licensed CC-BY-4.0". |
 | `argparse` | Python-2.0 | Permissive, GPL-compatible. |
 | `@reactuses/core` | Unlicense | Public-domain dedication. |
+| `ts-fsrs` | MIT (Copyright (c) 2026 Open Spaced Repetition) | FSRS-6 scheduling (`src/modules/scientific-pedagogy/fsrs6.ts`). Used as a dependency, not copied. |
+| `@open-spaced-repetition/srs-kit` (via `ts-fsrs`) | BSD-3-Clause | Keep its copyright notice and disclaimer when redistributing; do not use the authors' names to endorse the product. |
 
 ## Removed for license reasons
 
