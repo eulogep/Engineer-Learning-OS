@@ -2,6 +2,8 @@
 
 Ordre recommandé. Terminer le parcours vertical avant d'ouvrir de nouveaux modules (MASTER PROMPT §37).
 
+**Produit et UX (addendum du 2026-11-30, `docs/product/`)** : page Progrès par matière et chapitre (A6), cartes d'examen sans action sur Apprendre (A7), tutoiement de « Mon cursus » (A8), démarrage guidé (A9, `ONBOARDING.md`), Studio simplifié (A10), puis tests utilisateurs (`USER_TEST_PROTOCOL.md`).
+
 1. **Fusionner la #41** (SQLite, T-ELOS-003). #35, #36 (via #38), #37 et #39 (via #39) et #40 sont dans `main` depuis le 2026-11-30.
 2. **T-ELOS-004 — FSRS-6** via `ts-fsrs` (MIT) : tests de dates, de fuseaux et de changement d'heure.
 3. **CSP complète** (scripts et styles avec nonces, workers pdf.js, service worker, WebAssembly) : suite de T-ELOS-005.
