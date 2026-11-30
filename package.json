@@ -21,7 +21,7 @@
   "scripts": {
     "dev": "node scripts/vendor-ort.mjs && next dev --webpack -p 3000",
     "dev:turbopack": "node scripts/vendor-ort.mjs && next dev --turbopack -p 3000",
-    "build": "node scripts/vendor-ort.mjs && next build && node scripts/post-build-standalone.mjs",
+    "build": "prisma generate && node scripts/vendor-ort.mjs && next build && node scripts/post-build-standalone.mjs",
     "start": "cd .next/standalone && NODE_ENV=production node server.js 2>&1 | tee ../../server.log",
     "lint": "eslint .",
     "mcp:elos": "node --experimental-strip-types --no-warnings --import ./tests/register-loader.mjs mcp/elos-server.ts",

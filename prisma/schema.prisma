@@ -44,3 +44,31 @@ model DailyMission {
   completed            Boolean  @default(false)
   createdAt            DateTime @default(now()) // created_at in DB
 }
+
+/// Validated learner aggregate (academic workspace, chapter mastery) stored as JSON with a
+/// server-managed revision. Migration prisma/migrations-sql/0002_learner_documents.sql, ADR-0008.
+model LearnerDocument {
+  learnerId     String
+  key           String
+  schemaVersion Int
+  revision      Int
+  payload       String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@id([learnerId, key])
+}
+
+/// Append-only history of accepted writes (the latest revisions are kept for recovery).
+model LearnerDocumentRevision {
+  id            String   @id @default(cuid())
+  learnerId     String
+  key           String
+  revision      Int
+  schemaVersion Int
+  payload       String
+  createdAt     DateTime @default(now())
+
+  @@unique([learnerId, key, revision])
+  @@index([learnerId, key])
+}

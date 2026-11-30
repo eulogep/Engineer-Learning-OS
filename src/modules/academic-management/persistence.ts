@@ -131,6 +131,15 @@ function referencesAreConsistent(workspace: AcademicWorkspace): boolean {
   );
 }
 
+/**
+ * Validates a stored workspace (browser cache or server database): migrates older schema
+ * versions, then checks every record and the references between them. Null when invalid.
+ */
+export function parseStoredWorkspace(value: unknown): AcademicWorkspace | null {
+  const migrated = migrateWorkspacePayload(value);
+  return validWorkspace(migrated) && referencesAreConsistent(migrated) ? migrated : null;
+}
+
 export function parseWorkspaceExport(text: string): ParseResult {
   if (text.length > 5_000_000) return { ok: false, error: "Fichier trop volumineux." };
   let payload: unknown;

@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, CircleDashed, ExternalLink, Lightbulb, XCircle } from "lucide-react";
 import { preparePractice, PRACTICE_GENERATOR } from "@/main/chapter-practice";
+import { LEARNER_DOCUMENTS_CHANGED_EVENT } from "@/main/learner-documents";
+import { LearnerStoreStatus, announceLocalWrite } from "@/components/learner-store/LearnerStoreSync";
 import { chaptersOf, loadWorkspace } from "@/modules/academic-management";
 import {
   CONFIDENCE_LABELS,
@@ -84,6 +86,12 @@ export function ChapterPracticeView() {
   const [workspace] = useState(() => loadWorkspace(storage()).workspace);
   const [loaded, setLoaded] = useState(() => loadStore(storage()));
   const library = useLibrary();
+  // The sync bridge may restore a newer version from the database: reload the store then.
+  useEffect(() => {
+    const reload = () => setLoaded(loadStore(storage()));
+    window.addEventListener(LEARNER_DOCUMENTS_CHANGED_EVENT, reload);
+    return () => window.removeEventListener(LEARNER_DOCUMENTS_CHANGED_EVENT, reload);
+  }, []);
   const [choice, setChoice] = useState("");
   const [explanation, setExplanation] = useState("");
   const [contestReason, setContestReason] = useState("");
@@ -130,6 +138,7 @@ export function ChapterPracticeView() {
     }
     setError(null);
     setLoaded({ status: "LOADED", store: result.store });
+    announceLocalWrite("chapter-mastery");
     return result as Extract<R, { ok: true }>;
   }
 
@@ -188,6 +197,7 @@ export function ChapterPracticeView() {
           <Link href="/academic" className="underline underline-offset-2">Mon cursus</Link> · {subject.title}
         </p>
         <h1 className="text-2xl font-semibold tracking-tight text-slate-950">Entraînement — {chapter.title}</h1>
+        <LearnerStoreStatus documentKey="chapter-mastery" />
         <p className="text-sm text-slate-600">
           Questions tirées uniquement des documents rattachés à ce chapitre. La bonne réponse est fixée avant votre réponse et révélée ensuite, avec sa source.
         </p>

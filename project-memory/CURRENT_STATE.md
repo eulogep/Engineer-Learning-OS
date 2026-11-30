@@ -5,6 +5,10 @@
 
 Dernière mise à jour : 2026-11-29
 
+## Base de données locale
+
+- `prisma/dev.db` (ignorée par Git), `DATABASE_URL="file:./dev.db"` dans `.env.local`. Migrations : `npm run db:setup:local` (0001 baseline, 0002 learner_documents, appliquées le 2026-11-30). Sauvegardes avant migration dans `prisma/backups/`.
+
 ## Emplacement
 
 - Dépôt de travail : `~/Developer/Engineer-Learning-OS` (**hors iCloud**), cloné depuis `github.com/eulogep/Engineer-Learning-OS` (public).
@@ -27,8 +31,5 @@ Dernière mise à jour : 2026-11-29
 
 ## Branches
 
-- `feat/open-recall-hints` (empilée sur `feat/chapter-practice-evidence`) : questions ouvertes, indices gradués, contestations, `chapter-mastery-v2` (T-ELOS-009).
-- `feat/chapter-practice-evidence` (PR #37, empilée sur `feat/academic-documents`) : entraînement par chapitre, preuves et estimation de maîtrise (T-ELOS-002, ADR-0006).
-- `feat/academic-documents` (PR #36, CI verte, empilée sur la suivante) : rattachement des documents du Studio aux matières et chapitres (T-ELOS-001).
-
-- `feat/master-prompt-phase0` (PR #35, CI verte) : domaine `academic-management`, `/academic`, correction du point d'entrée MCP, passage en AGPL, retrait de `@mdxeditor/editor`, docs d'audit et juridiques, `project-memory/`.
+- `main` contient T-ELOS-000 à T-ELOS-002, T-ELOS-005 et T-ELOS-009 (PR #35, #38, #39, #40 fusionnées le 2026-11-30).
+- `feat/sqlite-persistence` (PR #41 vers `main`) : persistance SQLite, migrations versionnées, synchronisation navigateur (T-ELOS-003, ADR-0008). Le build exécute `prisma generate` pour éviter un client Prisma périmé dans le cache de Vercel.

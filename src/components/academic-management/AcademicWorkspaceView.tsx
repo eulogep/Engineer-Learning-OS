@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { Archive, ArchiveRestore, Download, ExternalLink, FileText, Link2, Plus, Trash2, Unlink, Upload } from "lucide-react";
+import { LEARNER_DOCUMENTS_CHANGED_EVENT } from "@/main/learner-documents";
+import { LearnerStoreStatus, announceLocalWrite, forgetSyncState } from "@/components/learner-store/LearnerStoreSync";
 import { linkableDocuments, resolveDocumentLinks, suggestDocuments, toDocumentRef, type StudioDocumentRef } from "@/main/academic-documents";
 import {
   CHAPTER_MASTERY_STORAGE_KEY,
@@ -79,9 +81,11 @@ function safeStorage(): Storage | null {
 function subscribe(onChange: () => void) {
   window.addEventListener("storage", onChange);
   window.addEventListener(LOCAL_CHANGE_EVENT, onChange);
+  window.addEventListener(LEARNER_DOCUMENTS_CHANGED_EVENT, onChange);
   return () => {
     window.removeEventListener("storage", onChange);
     window.removeEventListener(LOCAL_CHANGE_EVENT, onChange);
+    window.removeEventListener(LEARNER_DOCUMENTS_CHANGED_EVENT, onChange);
   };
 }
 
@@ -224,6 +228,7 @@ export function AcademicWorkspaceView() {
     setErrors([]);
     setNotice(success ?? null);
     window.dispatchEvent(new Event(LOCAL_CHANGE_EVENT));
+    announceLocalWrite("academic-workspace");
     return true;
   }
 
@@ -264,6 +269,7 @@ export function AcademicWorkspaceView() {
     <div className="space-y-6">
       <header className="space-y-2">
         <h1 className="text-2xl font-semibold tracking-tight text-slate-950">Mon cursus</h1>
+        <LearnerStoreStatus documentKey="academic-workspace" />
         <p className="max-w-3xl text-sm text-slate-600">
           Années, semestres, matières, chapitres, examens et notes. Données enregistrées uniquement sur cet appareil. Les moyennes ne
           sont calculées qu'à partir des règles que vous renseignez.
@@ -281,6 +287,7 @@ export function AcademicWorkspaceView() {
               const storage = safeStorage();
               const result = storage ? quarantineCorruptedWorkspace(storage, new Date()) : { ok: false as const };
               setNotice(result.ok ? `Copie conservée sous la clé « ${result.backupKey} ».` : "La mise de côté a échoué : aucune donnée modifiée.");
+              if (result.ok) forgetSyncState("academic-workspace");
               window.dispatchEvent(new Event(LOCAL_CHANGE_EVENT));
             }}
           >

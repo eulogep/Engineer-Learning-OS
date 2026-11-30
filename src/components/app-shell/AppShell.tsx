@@ -15,6 +15,7 @@ import { RemoteModeBadge } from "@/components/learning-history/RemoteModeBadge";
 import { DailyEnglishRecordBridge } from "@/components/daily-mission/DailyEnglishRecordBridge";
 import { ServiceWorkerRegistration } from "@/components/app-shell/ServiceWorkerRegistration";
 import { AgentAutoSync } from "@/components/learner-snapshot/AgentAutoSync";
+import { LearnerStoreSync } from "@/components/learner-store/LearnerStoreSync";
 
 /** AGPL-3.0 §13: users interacting with the app must be offered its corresponding source. */
 const SOURCE_REPOSITORY_URL = "https://github.com/eulogep/Engineer-Learning-OS";
@@ -78,6 +79,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <RemoteSyncBridge />
       <ServiceWorkerRegistration />
       <AgentAutoSync />
+      <LearnerStoreSync />
       <a href="#main-content" className="fixed left-4 top-4 z-[100] -translate-y-24 rounded-lg bg-emerald-950 px-4 py-2 text-sm font-semibold text-white shadow-lg transition-transform focus:translate-y-0 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2">Aller au contenu</a>
 
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 border-r border-slate-200/80 bg-white px-4 py-5 md:flex md:flex-col lg:w-64 lg:px-5">
