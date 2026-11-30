@@ -235,9 +235,35 @@ export function ProgressWorkspace() {
   const { hydrated, competencies, evidence } = useLearningRecordStore();
   if (!hydrated) return <p className="text-sm text-slate-500">Chargement de la progression locale…</p>;
   const ids: CompetencyId[] = ["DAILY_ENGLISH_GUIDED_PRACTICE", "EXCEL_CSV_IMPORT", "TECHNICAL_ENGLISH_EXPLANATION", "DATA_ANOMALY_IDENTIFICATION", "FACT_VS_ASSUMPTION", "PROFESSIONAL_STATUS_UPDATE", "ACTIONABLE_NEXT_STEP", "NETWORK_FUNDAMENTALS", "OSI_TCP_IP_REASONING"];
-  return <div className="space-y-6"><header><p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">Ta progression</p><h1 className="mt-2 text-3xl font-semibold tracking-tight">Des compétences expliquées par leurs preuves</h1><p className="mt-2 text-slate-600">Aucun pourcentage artificiel : chaque statut vient uniquement de tes activités enregistrées.</p></header><div className="grid gap-5">{ids.map((competencyId) => {
+  const rows = ids.map((competencyId) => {
     const competency: Pick<CompetencyRecord, "competencyId" | "status" | "supportingEvidenceIds" | "rationale"> = competencies.find((record) => record.competencyId === competencyId) ?? { competencyId, status: "NOT_SEEN", supportingEvidenceIds: [], rationale: COMPETENCY_SEMANTICS.NOT_SEEN };
-    const supporting = evidence.filter((record) => competency.supportingEvidenceIds.includes(record.id));
-    return <CompetencyCard key={competencyId} competency={competency} supporting={supporting} />;
-  })}</div></div>;
+    return { competency, supporting: evidence.filter((record) => competency.supportingEvidenceIds.includes(record.id)) };
+  });
+  // Untouched competencies carry no information beyond their name: list them compactly instead of
+  // nine identical "no evidence" cards, so the competencies with real evidence stand out.
+  const started = rows.filter((row) => row.competency.status !== "NOT_SEEN" || row.supporting.length > 0);
+  const untouched = rows.filter((row) => !started.includes(row));
+  return (
+    <div className="space-y-6">
+      <header>
+        <h2 className="font-display text-2xl font-bold tracking-tight">Compétences des parcours guidés</h2>
+        <p className="mt-2 text-slate-600">Anglais, Excel, scénarios professionnels : chaque statut vient uniquement de tes activités enregistrées, sans pourcentage artificiel.</p>
+      </header>
+      {started.length ? <div className="grid gap-5">{started.map((row) => <CompetencyCard key={row.competency.competencyId} competency={row.competency} supporting={row.supporting} />)}</div> : null}
+      {untouched.length ? (
+        <section aria-labelledby="untouched-heading" className="rounded-md border border-rule bg-white p-5">
+          <h3 id="untouched-heading" className="font-semibold text-slate-950">Pas encore commencées ({untouched.length})</h3>
+          <p className="mt-1 text-sm text-slate-600">{COMPETENCY_SEMANTICS.NOT_SEEN} Elles apparaîtront ici avec leurs preuves dès ta première activité.</p>
+          <ul className="mt-3 grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2">
+            {untouched.map(({ competency }) => (
+              <li key={competency.competencyId} className="flex gap-2">
+                <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full border border-slate-500" />
+                <span><span className="text-slate-950">{competencyPresentation[competency.competencyId].title}</span> <span className="text-slate-600">· {competencyPresentation[competency.competencyId].subject}</span></span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </div>
+  );
 }
