@@ -64,7 +64,7 @@ describe("API request guard — cross-site protection", () => {
 describe("security headers", () => {
   it("are applied to every route", async () => {
     const rules = await nextConfig.headers!();
-    assert.deepEqual(rules.map((rule) => rule.source), ["/:path*"]);
+    assert.deepEqual(rules.map((rule) => rule.source), ["/((?!_next/static/).*)", "/_next/static/:path*"]);
     const keys = rules[0].headers.map((header) => header.key);
     for (const key of ["Content-Security-Policy", "X-Frame-Options", "X-Content-Type-Options", "Referrer-Policy", "Permissions-Policy"]) assert.ok(keys.includes(key), key);
   });
