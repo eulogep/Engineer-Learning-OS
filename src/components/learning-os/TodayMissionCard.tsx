@@ -14,7 +14,7 @@ export function TodayMissionCard() {
   useEffect(() => { if (hydrated && !attempts[excelLevel1Mission.id]) prepare(excelLevel1Mission); }, [attempts, hydrated, prepare]);
   const attempt = attempts[excelLevel1Mission.id];
   const status = hydrated ? attempt?.status ?? "READY" : "READY";
-  const statusLabel = status === "COMPLETED" ? "TERMINÉE" : status === "IN_PROGRESS" || status === "PAUSED" ? "À REPRENDRE" : "READY";
+  const statusLabel = status === "COMPLETED" ? "TERMINÉE" : status === "IN_PROGRESS" || status === "PAUSED" ? "À REPRENDRE" : "PRÊTE";
   const detail = status === "COMPLETED" ? "Compétence pratiquée" : status === "IN_PROGRESS" || status === "PAUSED" ? `Étape ${attempt!.currentStepIndex + 1} sur ${excelLevel1Mission.steps.length}` : "Prête à démarrer";
   const action = status === "COMPLETED" ? "Voir ma progression" : status === "IN_PROGRESS" || status === "PAUSED" ? "Reprendre la mission" : "Commencer la mission";
   const actionHref = status === "COMPLETED" ? "/progress" : "/learn/excel-csv-foundations-level-1";

@@ -177,9 +177,9 @@ export function LearningStudio() {
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">Learning Studio · prototype</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">Studio · tes documents</p>
           <h1 className="mt-1 text-3xl font-semibold tracking-tight">Étudier à partir de tes sources</h1>
-          <p className="mt-1 max-w-3xl text-sm text-slate-600">Chaque réponse et chaque outil cite le passage exact. Les activités du Studio sont de l’entraînement dérivé : elles n’attribuent jamais de maîtrise.</p>
+          <p className="mt-1 max-w-3xl text-sm text-slate-600">Chaque réponse cite le passage exact de ton cours. Ici, tu t’entraînes librement : ces activités ne modifient pas ton niveau.</p>
         </div>
         <Badge variant="outline" className="gap-1 border-emerald-300 text-emerald-800"><ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />100 % local · aucune IA externe</Badge>
       </header>
@@ -491,10 +491,10 @@ export function LearningStudio() {
                     <p className="mt-2 text-[11px] text-slate-500">Prérequis déduits des définitions de tes cours : une piste de révision, pas une preuve de dépendance.</p>
                   </div>
                   <div className="rounded-lg border p-2 text-sm" aria-label="Comparaison des planificateurs">
-                    <p className="font-medium">Planificateurs sur ton historique</p>
+                    <p className="font-medium">Organiser mes révisions</p>
                     <fieldset className="mt-1 space-y-1 text-xs">
                       <legend className="sr-only">Planificateur des flashcards</legend>
-                      {([["CURRENT_V1", "Leitner (actuel)"], ["FSRS_4_5", "FSRS-4.5 (expérimental)"], ["FSRS_6", "FSRS-6 (expérimental)"]] as const).map(([value, label]) => (
+                      {([["CURRENT_V1", "Simple (Leitner)"], ["FSRS_4_5", "Adaptatif FSRS-4.5 (expérimental)"], ["FSRS_6", "Adaptatif FSRS-6 (expérimental)"]] as const).map(([value, label]) => (
                         <label key={value} className="mr-3 inline-flex items-center gap-1">
                           <input type="radio" name="studio-scheduler" checked={(state.scheduler ?? "CURRENT_V1") === value} onChange={() => persist({ ...state, scheduler: value })} />{label}
                         </label>
