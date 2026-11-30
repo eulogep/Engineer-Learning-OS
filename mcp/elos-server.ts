@@ -341,7 +341,7 @@ export function createServer(env: NodeJS.ProcessEnv = process.env): McpServer {
 
   server.registerTool("elos_compare_schedulers", {
     title: "Compare spaced-repetition schedulers",
-    description: "Replay review logs (open-spaced-repetition TSV format: review_time, card_id, review_rating) located under ELOS_SOURCES_DIR, comparing FSRS-4.5 with the current ELOS Leitner ladder (log-loss, Brier; lower is better).",
+    description: "Replay review logs (open-spaced-repetition TSV format: review_time, card_id, review_rating) located under ELOS_SOURCES_DIR, comparing FSRS-4.5 and FSRS-6 with the current ELOS Leitner ladder (log-loss, Brier; lower is better). FSRS-6 receives Again/Hard/Good (Easy is read as Good).",
     inputSchema: { files: z.array(z.string()).min(1).max(20) },
   }, async ({ files }) => {
     if (!root) return json({ error: "ELOS_SOURCES_DIR is not set." });
@@ -351,7 +351,12 @@ export function createServer(env: NodeJS.ProcessEnv = process.env): McpServer {
       const columns = header.split("\t");
       const [at, card, rating] = ["review_time", "card_id", "review_rating"].map((name) => columns.indexOf(name));
       if (at < 0 || card < 0 || rating < 0) return { file, error: "Unexpected columns." };
-      const events: ReviewEvent[] = lines.map((line) => { const c = line.split("\t"); return { itemId: c[card], at: Number(c[at]), success: Number(c[rating]) > 1 }; });
+      const events: ReviewEvent[] = lines.map((line) => {
+        const c = line.split("\t");
+        const grade = Number(c[rating]);
+        // open-spaced-repetition ratings: 1 Again, 2 Hard, 3 Good, 4 Easy.
+        return { itemId: c[card], at: Number(c[at]), success: grade > 1, outcome: grade <= 1 ? "FAIL" : grade === 2 ? "PARTIAL" : "SUCCESS" };
+      });
       return { file, ...replaySchedulers(events) };
     }));
   });
