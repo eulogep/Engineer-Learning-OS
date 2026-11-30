@@ -5,13 +5,13 @@ Périmètre : état du dépôt au 2026-11-29, comparé au MASTER PROMPT §28-29 
 | # | Constat | Gravité | Preuve | Action proposée |
 |---|---|---|---|---|
 | S1 | Le dossier `cours université/` (documents académiques) n'était ni suivi ni ignoré par Git : un `git add .` l'aurait versionné | Élevée (confidentialité, droits d'auteur) | `git status` : `?? "cours université/"` | **Corrigé** : règle `/cours universit*/` ajoutée à `.gitignore` (formes NFC et NFD) |
-| S2 | Aucun en-tête de sécurité (CSP, `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors`) | Moyenne en local, élevée en cas d'exposition | `next.config.ts` sans `headers()` | Ajouter des en-têtes stricts et tester la compatibilité avec le service worker, pdf.js et les workers ONNX |
-| S3 | Pas de contrôle d'origine centralisé sur `/api/*` (routes legacy `correction`, `speaking-session`, `daily-mission`) | Moyenne (CSRF depuis une page tierce vers un serveur local) | Pas de `proxy.ts` ; ADR-0002 exige une « session locale / origine valide » | `PATTERN` upstream : `proxy.ts` qui refuse les méthodes mutantes sans `Origin` de confiance |
+| S2 | En-têtes de sécurité absents | Moyenne en local, élevée en cas d'exposition | `next.config.ts` sans `headers()` | **Partiellement corrigé (2026-11-30, ADR-0007)** : `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `COOP`, `Permissions-Policy` (micro réservé à l'app), CSP limitée à `frame-ancestors`, `base-uri`, `object-src` et `form-action`. **Reste à faire** : CSP complète des scripts et styles (nonces, workers pdf.js, service worker, WebAssembly ONNX) |
+| S3 | Pas de contrôle d'origine centralisé sur `/api/*` | Moyenne (CSRF, DNS rebinding vers le serveur local) | Pas de `proxy.ts` | **Corrigé (2026-11-30, ADR-0007)** : `src/proxy.ts` applique une liste d'hôtes autorisés sur tout `/api` et refuse les requêtes mutantes intersites (`Origin`, `Sec-Fetch-Site`) ; testé en unitaire et en HTTP contre le build de production |
 | S4 | Les routes legacy appellent Z.ai (`z-ai-web-dev-sdk`) | Moyenne (sortie de données vers un service externe) | ADR-0001, contexte | Vérifier la désactivation par défaut et le consentement par opération (AGENTS.md) |
 | S5 | Nombreux doublons iCloud non suivis (`* 2.ts`, `* 2.tsx`, `.github/workflows 2/`) | Faible | `git status` (ancien dossier iCloud) | **Résolu par le nouveau clone hors d'iCloud** : aucun doublon dans `~/Developer/Engineer-Learning-OS` |
 | S6 | Le dossier `MASTER PROMPT — EULOGE LEARNING OS/` n'est pas suivi | Info | `git status` | Le propriétaire décide de le versionner (aucun secret constaté à la lecture) ou de l'ignorer |
 | S7 | Données du cursus en `localStorage` non chiffré | Faible (poste local mono-utilisateur, ADR-0002) | ADR-0005 | Acceptable en V1 locale ; à revoir avant multi-appareil |
-| S8 | Pas de secret scanner en CI | Moyenne | `.github/workflows/ci.yml` : étapes `lint`, `typecheck` et `test:ci` uniquement | Ajouter gitleaks ou équivalent, sans dépense |
+| S8 | Pas de secret scanner dans le workflow CI | Faible | `.github/workflows/ci.yml` : `lint`, `typecheck`, `test:ci` | **Couvert** : l'application GitHub GitGuardian analyse chaque PR (vérification « GitGuardian Security Checks » observée sur les #35 à #39). Un scanner dans le workflow reste possible en complément |
 
 ## Points déjà conformes
 
