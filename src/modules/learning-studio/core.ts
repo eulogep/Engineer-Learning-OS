@@ -1,6 +1,7 @@
 import type { AskCourseAnswer } from "../academic-workspace/types";
 import { addDays, applyReview, type DayKey, type ReviewOutcome, type ReviewState } from "../daily-english/spaced-review";
 import { fsrsIntervalDays, fsrsMemoryFromHistory, type ReviewEvent } from "../scientific-pedagogy/replay";
+import { fsrs6IntervalDays } from "../scientific-pedagogy/fsrs6";
 import type {
   FeynmanFeedback, Flashcard, MindMapNode, PassageHit, QuizQuestion, SheetEntry, SocraticPrompt,
   StudioCitation, StudioDocument, StudioQuizAttempt,
@@ -330,7 +331,7 @@ export const STUDIO_STATE_KEY = "engineer-learning-os:learning-studio:v1";
 const MAX_ATTEMPTS = 50;
 
 /** One flashcard rating; kept so schedulers can be compared on the learner's real history. */
-export type StudioScheduler = "CURRENT_V1" | "FSRS_4_5";
+export type StudioScheduler = "CURRENT_V1" | "FSRS_4_5" | "FSRS_6";
 
 export type CardReviewLogEntry = Readonly<{ cardId: string; at: string; outcome: ReviewOutcome }>;
 const MAX_REVIEW_LOG = 2000;
@@ -341,7 +342,7 @@ export type StudioState = Readonly<{
   attempts: readonly StudioQuizAttempt[];
   /** Added later: absent in older saved states. */
   reviewLog?: readonly CardReviewLogEntry[];
-  /** Experimental FSRS scheduling; absent = current Leitner ladder. */
+  /** Experimental FSRS scheduling (4.5 or 6); absent = current Leitner ladder. */
   scheduler?: StudioScheduler;
 }>;
 export type KeyValueStorage = Pick<Storage, "getItem" | "setItem">;
@@ -354,7 +355,7 @@ export function readStudioState(storage: KeyValueStorage | null): StudioState {
     const reviewLog = Array.isArray(parsed.reviewLog)
       ? parsed.reviewLog.filter((entry) => typeof entry?.cardId === "string" && typeof entry.at === "string" && ["SUCCESS", "PARTIAL", "FAIL"].includes(entry.outcome))
       : [];
-    const scheduler: StudioScheduler = parsed.scheduler === "FSRS_4_5" ? "FSRS_4_5" : "CURRENT_V1";
+    const scheduler: StudioScheduler = parsed.scheduler === "FSRS_4_5" || parsed.scheduler === "FSRS_6" ? parsed.scheduler : "CURRENT_V1";
     return { version: 1, reviews: parsed.reviews ?? {}, attempts: parsed.attempts.filter((attempt) => attempt?.canonical === false), reviewLog, scheduler };
   } catch {
     return EMPTY;
@@ -376,7 +377,7 @@ export function writeStudioState(storage: KeyValueStorage | null, state: StudioS
  */
 export function studioReviewEvents(state: StudioState): ReviewEvent[] {
   return [
-    ...(state.reviewLog ?? []).map((entry) => ({ itemId: entry.cardId, at: Date.parse(entry.at), success: entry.outcome !== "FAIL" })),
+    ...(state.reviewLog ?? []).map((entry) => ({ itemId: entry.cardId, at: Date.parse(entry.at), success: entry.outcome !== "FAIL", outcome: entry.outcome })),
     ...state.attempts.flatMap((attempt) => attempt.items.map((item) => ({ itemId: item.cardId, at: Date.parse(attempt.at), success: item.correct }))),
   ].filter((event) => Number.isFinite(event.at));
 }
@@ -389,7 +390,12 @@ export function studioReviewEvents(state: StudioState): ReviewEvent[] {
 export function rateCard(state: StudioState, cardId: string, outcome: ReviewOutcome, now: Date, today: DayKey): StudioState {
   const reviewLog = [...(state.reviewLog ?? []), { cardId, at: now.toISOString(), outcome }];
   let next: ReviewState;
-  if (state.scheduler === "FSRS_4_5") {
+  if (state.scheduler === "FSRS_6") {
+    const history = studioReviewEvents({ ...state, reviewLog })
+      .filter((event) => event.itemId === cardId)
+      .map((event) => ({ at: event.at, outcome: event.outcome ?? (event.success ? ("SUCCESS" as const) : ("FAIL" as const)) }));
+    next = { lastReviewedDay: today, nextReviewDay: addDays(today, fsrs6IntervalDays(history)) };
+  } else if (state.scheduler === "FSRS_4_5") {
     const history = studioReviewEvents({ ...state, reviewLog }).filter((event) => event.itemId === cardId);
     const memory = fsrsMemoryFromHistory(history);
     next = { lastReviewedDay: today, nextReviewDay: addDays(today, memory ? fsrsIntervalDays(memory.stability) : 1) };
