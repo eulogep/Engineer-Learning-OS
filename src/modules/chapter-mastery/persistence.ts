@@ -162,6 +162,12 @@ export function validStore(value: unknown): value is ChapterMasteryStore {
   );
 }
 
+/** Validates a stored practice store (browser cache or server), migrating older versions. */
+export function parseStoredStore(value: unknown): ChapterMasteryStore | null {
+  const migrated = migrateStorePayload(value);
+  return validStore(migrated) ? migrated : null;
+}
+
 export type LoadResult = { status: "LOADED" | "EMPTY"; store: ChapterMasteryStore } | { status: "CORRUPTED"; store: ChapterMasteryStore };
 export type SaveResult = { ok: true } | { ok: false; reason: "CONFLICT" | "STORAGE_UNAVAILABLE" | "WRITE_FAILED" };
 
