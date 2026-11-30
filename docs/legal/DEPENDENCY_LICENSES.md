@@ -1,17 +1,17 @@
 # Licences des dépendances de production
 
-Généré le 2026-11-29 à partir de `npm ls --omit=dev --all` et du champ `license` de chaque `package.json` installé. À régénérer après chaque changement de dépendances.
+Généré le 2026-11-30 à partir de `npm ls --omit=dev --all` et du champ `license` de chaque `package.json` installé. À régénérer après chaque changement de dépendances.
 
-Total : **502 paquets**. Aucune licence incompatible avec l'AGPL-3.0 (voir `docs/legal/AGPL_COMPLIANCE.md`).
+Total : **504 paquets**. Aucune licence incompatible avec l'AGPL-3.0 (voir `docs/legal/AGPL_COMPLIANCE.md`).
 
 ## Synthèse
 
 | Licence | Paquets |
 |---|---|
-| MIT | 412 |
+| MIT | 413 |
 | Apache-2.0 | 31 |
 | ISC | 27 |
-| BSD-3-Clause | 19 |
+| BSD-3-Clause | 20 |
 | LGPL-3.0-or-later | 3 |
 | BSD-2-Clause | 3 |
 | Unlicense | 1 |
@@ -58,6 +58,7 @@ Total : **502 paquets**. Aucune licence incompatible avec l'AGPL-3.0 (voir `docs
 | `@napi-rs/canvas-darwin-arm64` | 1.0.7 | MIT |
 | `@next/env` | 16.3.2 | MIT |
 | `@next/swc-darwin-arm64` | 16.3.2 | MIT |
+| `@open-spaced-repetition/srs-kit` | 1.0.1 | BSD-3-Clause |
 | `@panva/hkdf` | 1.2.1 | MIT |
 | `@parcel/watcher` | 2.6.0 | MIT |
 | `@parcel/watcher-darwin-arm64` | 2.6.0 | MIT |
@@ -493,6 +494,7 @@ Total : **502 paquets**. Aucune licence incompatible avec l'AGPL-3.0 (voir `docs
 | `tr46` | 0.0.3 | MIT |
 | `trim-lines` | 3.0.1 | MIT |
 | `trough` | 2.2.0 | MIT |
+| `ts-fsrs` | 6.0.1 | MIT |
 | `tslib` | 2.8.1 | 0BSD |
 | `type-fest` | 0.20.2 | (MIT OR CC0-1.0) |
 | `type-is` | 2.1.0 | MIT |

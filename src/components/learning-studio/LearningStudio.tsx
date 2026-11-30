@@ -494,12 +494,12 @@ export function LearningStudio() {
                     <p className="font-medium">Planificateurs sur ton historique</p>
                     <fieldset className="mt-1 space-y-1 text-xs">
                       <legend className="sr-only">Planificateur des flashcards</legend>
-                      {([["CURRENT_V1", "Leitner (actuel)"], ["FSRS_4_5", "FSRS-4.5 (expérimental)"]] as const).map(([value, label]) => (
+                      {([["CURRENT_V1", "Leitner (actuel)"], ["FSRS_4_5", "FSRS-4.5 (expérimental)"], ["FSRS_6", "FSRS-6 (expérimental)"]] as const).map(([value, label]) => (
                         <label key={value} className="mr-3 inline-flex items-center gap-1">
                           <input type="radio" name="studio-scheduler" checked={(state.scheduler ?? "CURRENT_V1") === value} onChange={() => persist({ ...state, scheduler: value })} />{label}
                         </label>
                       ))}
-                      <p className="text-[11px] text-slate-500">S’applique aux prochaines notes de flashcards. FSRS a mieux prédit le rappel sur 6 historiques Anki publics ; à confirmer sur le tien.</p>
+                      <p className="text-[11px] text-slate-500">S’applique aux prochaines notes de flashcards ; ton historique est conservé, tu peux changer à tout moment. FSRS-4.5 a mieux prédit le rappel que Leitner sur 6 historiques Anki publics ; FSRS-6 (paramètres publiés par défaut, note « partiel » comptée comme « difficile ») n’a pas encore été mesuré ici : le tableau ci-dessous le comparera sur ton propre historique.</p>
                     </fieldset>
                     {!replay.enough ? (
                       <p className="mt-1 text-xs text-slate-500">Pas encore assez d’historique : {replay.predictions}/{MIN_PREDICTIONS} révisions espacées d’au moins 12 h. Continue à réviser, la comparaison s’affichera ici.</p>
@@ -508,7 +508,7 @@ export function LearningStudio() {
                         <table className="mt-1 w-full text-xs">
                           <thead><tr className="text-left text-slate-500"><th>Modèle</th><th>Log-loss</th><th>Brier</th><th>Prédit</th></tr></thead>
                           <tbody>{replay.scores.map((row) => (
-                            <tr key={row.scheduler}><td>{row.scheduler === "CURRENT_V1" ? "Actuel (Leitner)" : "FSRS-4.5"}</td><td>{row.logLoss}</td><td>{row.brier}</td><td>{Math.round(row.meanPredicted * 100)} %</td></tr>
+                            <tr key={row.scheduler}><td>{row.scheduler === "CURRENT_V1" ? "Actuel (Leitner)" : row.scheduler === "FSRS_6" ? "FSRS-6" : "FSRS-4.5"}</td><td>{row.logLoss}</td><td>{row.brier}</td><td>{Math.round(row.meanPredicted * 100)} %</td></tr>
                           ))}</tbody>
                         </table>
                         <p className="mt-1 text-xs text-slate-600">Rappel observé : {Math.round(replay.scores[0].observedRecall * 100)} % sur {replay.predictions} révisions. Plus bas = meilleures prédictions.</p>

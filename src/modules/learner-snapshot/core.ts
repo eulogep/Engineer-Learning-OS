@@ -32,7 +32,7 @@ export type LearnerSnapshot = Readonly<{
     dueWords: readonly Readonly<{ word: string; translation: string; due: string }>[];
   }>;
   studio: Readonly<{
-    scheduler: "CURRENT_V1" | "FSRS_4_5";
+    scheduler: "CURRENT_V1" | "FSRS_4_5" | "FSRS_6";
     dueToday: readonly Readonly<{ term: string; source: string }>[];
     next7Days: readonly Readonly<{ day: string; cards: number }>[];
     difficulties: readonly Readonly<{ term: string; errors: number; attempts: number }>[];

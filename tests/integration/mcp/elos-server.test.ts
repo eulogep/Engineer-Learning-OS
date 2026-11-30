@@ -69,7 +69,7 @@ test("study pack, English correction, roleplay and vocabulary work", async () =>
 
 test("scheduler comparison is confined to the sources directory", async () => {
   const report = text(await withSources.c.callTool({ name: "elos_compare_schedulers", arguments: { files: ["revlog.tsv"] } }));
-  assert.equal(report[0].scores.length, 2);
+  assert.deepEqual(report[0].scores.map((score: { scheduler: string }) => score.scheduler), ["CURRENT_V1", "FSRS_4_5", "FSRS_6"]);
   const escape = await withSources.c.callTool({ name: "elos_compare_schedulers", arguments: { files: ["../../etc/passwd"] } });
   assert.equal(escape.isError, true);
 });
