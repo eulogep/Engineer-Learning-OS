@@ -1,7 +1,19 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
-import { Archive, ArchiveRestore, Download, Plus, Trash2, Upload } from "lucide-react";
+import { useEffect, useMemo, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
+import Link from "next/link";
+import { Archive, ArchiveRestore, Download, ExternalLink, FileText, Link2, Plus, Trash2, Unlink, Upload } from "lucide-react";
+import { linkableDocuments, resolveDocumentLinks, suggestDocuments, toDocumentRef, type StudioDocumentRef } from "@/main/academic-documents";
+import {
+  CHAPTER_MASTERY_STORAGE_KEY,
+  CONFIDENCE_LABELS,
+  MASTERY_LABELS,
+  chapterContests,
+  chapterEvidence,
+  estimateMastery,
+  loadStore,
+  type ChapterMasteryStore,
+} from "@/modules/chapter-mastery";
 import {
   ACADEMIC_WORKSPACE_STORAGE_KEY,
   CHAPTER_PROGRESS,
@@ -13,6 +25,7 @@ import {
   createSemester,
   createSubject,
   createYear,
+  linkDocument,
   loadWorkspace,
   parseWorkspaceExport,
   prioritizeSubjects,
@@ -24,10 +37,13 @@ import {
   searchSubjects,
   semesterAverage,
   serializeWorkspace,
+  setChapterNotions,
   setChapterProgress,
+  setDocumentLinkChapter,
   setGradingRules,
   setSubjectStatus,
   subjectAverage,
+  unlinkDocument,
   updateSubject,
   type AcademicWorkspace,
   type AverageResult,
@@ -70,12 +86,18 @@ function subscribe(onChange: () => void) {
 }
 
 /** Raw stored string; null during server rendering. */
-function useStoredRaw(): string | null {
+function useStoredRaw(key: string = ACADEMIC_WORKSPACE_STORAGE_KEY): string | null {
   return useSyncExternalStore(
     subscribe,
-    () => safeStorage()?.getItem(ACADEMIC_WORKSPACE_STORAGE_KEY) ?? "",
+    () => safeStorage()?.getItem(key) ?? "",
     () => null,
   );
+}
+
+/** Practice sessions and evidence (written by /academic/practice). Read-only here. */
+function useMasteryStore(): ChapterMasteryStore | null {
+  const raw = useStoredRaw(CHAPTER_MASTERY_STORAGE_KEY);
+  return useMemo(() => (raw === null ? null : loadStore(safeStorage()).store), [raw]);
 }
 
 function todayKey(): string {
@@ -127,9 +149,36 @@ function Section({ title, description, children }: { title: string; description?
 // Main view
 // ---------------------------------------------------------------------------
 
+type StudioLibrary = Readonly<{ status: "loading" | "ready" | "unavailable"; documents: readonly StudioDocumentRef[] }>;
+
+/**
+ * Documents imported in the Learning Studio (IndexedDB, this browser only). The module is
+ * loaded on demand so the IndexedDB/PDF code never runs during server rendering.
+ */
+function useStudioLibrary(): StudioLibrary {
+  const [library, setLibrary] = useState<StudioLibrary>({ status: "loading", documents: [] });
+  useEffect(() => {
+    let alive = true;
+    import("@/modules/learning-studio/browser-library")
+      .then((module) => module.listImportedDocuments())
+      .then((documents) => {
+        if (alive) setLibrary({ status: "ready", documents: documents.map(toDocumentRef) });
+      })
+      .catch(() => {
+        if (alive) setLibrary({ status: "unavailable", documents: [] });
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return library;
+}
+
 export function AcademicWorkspaceView() {
   const raw = useStoredRaw();
   const loaded = useMemo(() => (raw === null ? null : loadWorkspace(safeStorage())), [raw]);
+  const library = useStudioLibrary();
+  const mastery = useMasteryStore();
   const [errors, setErrors] = useState<readonly ValidationError[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
   const [selectedSemesterId, setSelectedSemesterId] = useState<string | null>(null);
@@ -370,7 +419,7 @@ export function AcademicWorkspaceView() {
             <div className="mt-4 space-y-3">
               {subjects.length === 0 ? <p className="text-sm text-slate-600">Aucune matière ne correspond.</p> : null}
               {subjects.map((subject) => (
-                <SubjectCard key={subject.id} workspace={workspace} subject={subject} apply={apply} today={today} />
+                <SubjectCard key={subject.id} workspace={workspace} subject={subject} apply={apply} today={today} library={library} mastery={mastery} />
               ))}
             </div>
           </Section>
@@ -464,8 +513,23 @@ function SemesterAverages({ workspace, semesterId }: { workspace: AcademicWorksp
   );
 }
 
-function SubjectCard({ workspace, subject, apply, today }: { workspace: AcademicWorkspace; subject: Subject; apply: Apply; today: string }) {
+function SubjectCard({
+  workspace,
+  subject,
+  apply,
+  today,
+  library,
+  mastery,
+}: {
+  workspace: AcademicWorkspace;
+  subject: Subject;
+  apply: Apply;
+  today: string;
+  library: StudioLibrary;
+  mastery: ChapterMasteryStore | null;
+}) {
   const chapters = chaptersOf(workspace, subject.id);
+  const documentCount = workspace.documentLinks.filter((link) => link.subjectId === subject.id).length;
   const summary = chapterSummary(workspace, subject.id);
   const grades = workspace.grades.filter((grade) => grade.subjectId === subject.id);
   const official = subjectAverage(workspace, subject.id, ["OFFICIAL"]);
@@ -488,7 +552,7 @@ function SubjectCard({ workspace, subject, apply, today }: { workspace: Academic
           {archived ? <span className="ml-2 rounded bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-700">Archivée</span> : null}
         </span>
         <span className="text-xs text-slate-600">
-          Coef. {subject.coefficient ?? "inconnu"} · Moyenne officielle : {averageLabel(official)} · Chapitres révisés : {summary.REVIEWED}/{summary.total}
+          Coef. {subject.coefficient ?? "inconnu"} · Moyenne officielle : {averageLabel(official)} · Chapitres révisés : {summary.REVIEWED}/{summary.total} · Documents : {documentCount}
         </span>
       </summary>
 
@@ -527,9 +591,13 @@ function SubjectCard({ workspace, subject, apply, today }: { workspace: Academic
         </form>
 
         <div>
-          <h3 className="text-sm font-semibold text-slate-950">Chapitres <span className="font-normal text-slate-500">(progression déclarée, pas une mesure de maîtrise)</span></h3>
+          <h3 className="text-sm font-semibold text-slate-950">
+            Chapitres <span className="font-normal text-slate-500">(progression déclarée ; la maîtrise est estimée à partir de vos séances d'entraînement)</span>
+          </h3>
           <ul className="mt-2 space-y-2">
-            {chapters.map((chapter) => (
+            {chapters.map((chapter) => {
+              const estimate = estimateMastery(mastery ? chapterEvidence(mastery, chapter.id) : [], mastery ? chapterContests(mastery, chapter.id) : []);
+              return (
               <li key={chapter.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2">
                 <span className="text-sm">{chapter.order}. {chapter.title}</span>
                 <label className="flex items-center gap-2 text-xs text-slate-600">
@@ -544,8 +612,35 @@ function SubjectCard({ workspace, subject, apply, today }: { workspace: Academic
                     ))}
                   </select>
                 </label>
+                <div className="flex w-full flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2">
+                  <p className="text-xs text-slate-600" title={estimate.reasons.join(" ")}>
+                    Maîtrise estimée : <span className="font-semibold text-slate-900">{MASTERY_LABELS[estimate.level]}</span>
+                    {estimate.level === "NOT_EVALUATED" ? null : ` · confiance ${CONFIDENCE_LABELS[estimate.confidence]} · ${estimate.correctItems}/${estimate.answeredItems} bonnes réponses${estimate.explanationDemonstrated ? " · explication démontrée" : ""}`}
+                  </p>
+                  <Link
+                    href={`/academic/practice?subject=${encodeURIComponent(subject.id)}&chapter=${encodeURIComponent(chapter.id)}`}
+                    className={ghostButtonClass}
+                  >
+                    S'entraîner sur ce chapitre
+                  </Link>
+                </div>
+                <form
+                  key={`${chapter.id}:${chapter.notions.join("|")}`}
+                  className="flex w-full flex-wrap gap-2"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    apply(setChapterNotions(workspace, chapter.id, formText(event.currentTarget, "notions")), "Notions enregistrées.");
+                  }}
+                >
+                  <label className="min-w-0 flex-1 text-xs text-slate-600">
+                    Notions clés (séparées par des virgules)
+                    <input name="notions" defaultValue={chapter.notions.join(", ")} placeholder="ex. encapsulation, TCP, UDP" className={`${inputClass} mt-1`} />
+                  </label>
+                  <button type="submit" className={`${ghostButtonClass} self-end`}>Enregistrer les notions</button>
+                </form>
               </li>
-            ))}
+              );
+            })}
           </ul>
           <form className="mt-2 flex flex-wrap gap-2" onSubmit={submit((form) => addChapter(workspace, ctx, subject.id, { title: formText(form, "title") }))}>
             <label className="min-w-0 flex-1">
@@ -555,6 +650,8 @@ function SubjectCard({ workspace, subject, apply, today }: { workspace: Academic
             <button type="submit" className={ghostButtonClass}><Plus className="size-4" aria-hidden="true" />Chapitre</button>
           </form>
         </div>
+
+        <SubjectDocuments workspace={workspace} subject={subject} library={library} apply={apply} />
 
         <div>
           <h3 className="text-sm font-semibold text-slate-950">Examens</h3>
@@ -634,5 +731,139 @@ function SubjectCard({ workspace, subject, apply, today }: { workspace: Academic
         </div>
       </div>
     </details>
+  );
+}
+
+function unitLabel(document: StudioDocumentRef): string {
+  const plural = document.unitCount > 1 ? "s" : "";
+  return document.unit === "section" ? `${document.unitCount} section${plural}` : `${document.unitCount} page${plural}`;
+}
+
+function SubjectDocuments({ workspace, subject, library, apply }: { workspace: AcademicWorkspace; subject: Subject; library: StudioLibrary; apply: Apply }) {
+  const chapters = chaptersOf(workspace, subject.id);
+  const linked = resolveDocumentLinks(workspace, subject.id, library.documents);
+  const available = linkableDocuments(workspace, subject.id, library.documents);
+  const suggestions = suggestDocuments(workspace, subject, library.documents);
+
+  function link(document: StudioDocumentRef, chapterId: string | null) {
+    apply(linkDocument(workspace, ctx, { subjectId: subject.id, chapterId, documentId: document.id, documentTitle: document.title }), `« ${document.title} » rattaché.`);
+  }
+
+  return (
+    <div>
+      <h3 className="text-sm font-semibold text-slate-950">
+        Documents du cours <span className="font-normal text-slate-500">(bibliothèque du Learning Studio, sur cet appareil)</span>
+      </h3>
+
+      {linked.length ? (
+        <ul className="mt-2 space-y-2">
+          {linked.map(({ link: item, chapter, document }) => (
+            <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm">
+              <span className="flex min-w-0 items-center gap-2">
+                <FileText className="size-4 shrink-0 text-slate-400" aria-hidden="true" />
+                <span className="min-w-0">
+                  <span className="block truncate font-medium">{document?.title ?? item.documentTitle}</span>
+                  <span className="block text-xs text-slate-500">
+                    {document ? unitLabel(document) : null}
+                    {document === null && library.status === "ready" ? (
+                      <span className="rounded bg-amber-100 px-2 py-0.5 text-amber-900">Absent du Studio (supprimé ou importé sur un autre appareil)</span>
+                    ) : null}
+                  </span>
+                </span>
+              </span>
+              <span className="flex flex-wrap items-center gap-2">
+                <label className="text-xs text-slate-600">
+                  <span className="sr-only">Chapitre de {item.documentTitle}</span>
+                  <select
+                    value={item.chapterId ?? ""}
+                    onChange={(event) => apply(setDocumentLinkChapter(workspace, item.id, event.target.value || null))}
+                    className="min-h-11 rounded-lg border border-slate-300 bg-white px-2 text-sm"
+                  >
+                    <option value="">Toute la matière</option>
+                    {chapters.map((candidate) => (
+                      <option key={candidate.id} value={candidate.id}>{candidate.order}. {candidate.title}</option>
+                    ))}
+                  </select>
+                </label>
+                {document ? (
+                  <Link href={`/studio?doc=${encodeURIComponent(document.id)}`} className={ghostButtonClass}>
+                    <ExternalLink className="size-4" aria-hidden="true" />Ouvrir
+                  </Link>
+                ) : null}
+                <button
+                  type="button"
+                  className={ghostButtonClass}
+                  aria-label={`Retirer le rattachement de ${item.documentTitle}`}
+                  onClick={() => apply(unlinkDocument(workspace, item.id), "Rattachement retiré (le document reste dans le Studio).")}
+                >
+                  <Unlink className="size-4" aria-hidden="true" />
+                </button>
+              </span>
+              {chapter === null && item.chapterId !== null ? <span className="w-full text-xs text-amber-800">Chapitre introuvable.</span> : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      {library.status === "loading" ? <p className="mt-2 text-sm text-slate-500" role="status">Chargement des documents du Studio…</p> : null}
+      {library.status === "unavailable" ? (
+        <p className="mt-2 text-sm text-amber-800">La bibliothèque du Studio est inaccessible dans ce navigateur (stockage IndexedDB indisponible).</p>
+      ) : null}
+      {library.status === "ready" && library.documents.length === 0 ? (
+        <p className="mt-2 text-sm text-slate-600">
+          Aucun document importé.{" "}
+          <Link href="/studio" className="font-medium text-emerald-800 underline underline-offset-2">Importez vos supports dans le Studio</Link>, puis rattachez-les ici.
+        </p>
+      ) : null}
+
+      {suggestions.length ? (
+        <div className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50/60 p-3">
+          <p className="text-xs font-medium text-emerald-900">Suggestions : documents classés « {subject.title} » dans le Studio</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {suggestions.map((document) => (
+              <button key={document.id} type="button" className={ghostButtonClass} onClick={() => link(document, null)}>
+                <Link2 className="size-4" aria-hidden="true" />Rattacher « {document.title} »
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {available.length ? (
+        <form
+          className="mt-3 grid gap-2 sm:grid-cols-[1fr_auto_auto]"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const document = available.find((candidate) => candidate.id === formText(form, "documentId"));
+            if (!document) return;
+            link(document, formText(form, "chapterId") || null);
+            form.reset();
+          }}
+        >
+          <label>
+            <span className="sr-only">Document à rattacher</span>
+            <select name="documentId" required className={inputClass} defaultValue="">
+              <option value="" disabled>Choisir un document du Studio…</option>
+              {available.map((document) => (
+                <option key={document.id} value={document.id}>
+                  {document.title}{document.subjectLabel ? ` — ${document.subjectLabel}` : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            <span className="sr-only">Chapitre</span>
+            <select name="chapterId" className={inputClass} defaultValue="">
+              <option value="">Toute la matière</option>
+              {chapters.map((chapter) => (
+                <option key={chapter.id} value={chapter.id}>{chapter.order}. {chapter.title}</option>
+              ))}
+            </select>
+          </label>
+          <button type="submit" className={ghostButtonClass}><Link2 className="size-4" aria-hidden="true" />Rattacher</button>
+        </form>
+      ) : null}
+    </div>
   );
 }

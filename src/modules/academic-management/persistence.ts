@@ -29,6 +29,23 @@ function everyItem(value: unknown, check: (item: Json) => boolean): boolean {
   return Array.isArray(value) && value.length <= 10_000 && value.every((item) => isObject(item) && check(item));
 }
 
+/**
+ * Versioned migrations. Each step is additive and pure; the original payload is not
+ * mutated. Unknown or future versions return null and are refused by the callers.
+ */
+export function migrateWorkspacePayload(value: unknown): unknown {
+  if (!isObject(value)) return null;
+  let current: Json = value;
+  if (current.schemaVersion === 1) {
+    current = { ...current, schemaVersion: 2, documentLinks: [] };
+  }
+  if (current.schemaVersion === 2) {
+    const chapters = Array.isArray(current.chapters) ? current.chapters.map((chapter) => (isObject(chapter) ? { ...chapter, notions: [] } : chapter)) : current.chapters;
+    current = { ...current, schemaVersion: 3, chapters };
+  }
+  return current.schemaVersion === ACADEMIC_WORKSPACE_SCHEMA_VERSION ? current : null;
+}
+
 function validWorkspace(value: unknown): value is AcademicWorkspace {
   if (!isObject(value)) return false;
   if (value.schemaVersion !== ACADEMIC_WORKSPACE_SCHEMA_VERSION) return false;
@@ -62,7 +79,10 @@ function validWorkspace(value: unknown): value is AcademicWorkspace {
         isText(item.subjectId) &&
         isText(item.title) &&
         typeof item.order === "number" &&
-        CHAPTER_PROGRESS.includes(item.progress as (typeof CHAPTER_PROGRESS)[number]),
+        CHAPTER_PROGRESS.includes(item.progress as (typeof CHAPTER_PROGRESS)[number]) &&
+        Array.isArray(item.notions) &&
+        item.notions.length <= 100 &&
+        item.notions.every((notion) => isText(notion, 200)),
     ) &&
     everyItem(
       value.grades,
@@ -78,6 +98,17 @@ function validWorkspace(value: unknown): value is AcademicWorkspace {
         isNullableNumber(item.weight) &&
         (item.kind === "OFFICIAL" || item.kind === "ESTIMATED") &&
         isDayKey(item.recordedOn),
+    ) &&
+    everyItem(
+      value.documentLinks,
+      (item) =>
+        isText(item.id) &&
+        isText(item.subjectId) &&
+        (item.chapterId === null || isText(item.chapterId)) &&
+        isText(item.documentId) &&
+        (item.documentId as string).length > 0 &&
+        isText(item.documentTitle) &&
+        isText(item.linkedAt),
     )
   );
 }
@@ -91,7 +122,12 @@ function referencesAreConsistent(workspace: AcademicWorkspace): boolean {
     workspace.semesters.every((semester) => years.has(semester.yearId)) &&
     workspace.subjects.every((subject) => semesters.has(subject.semesterId)) &&
     workspace.chapters.every((chapter) => subjects.has(chapter.subjectId)) &&
-    workspace.grades.every((grade) => subjects.has(grade.subjectId))
+    workspace.grades.every((grade) => subjects.has(grade.subjectId)) &&
+    workspace.documentLinks.every(
+      (link) =>
+        subjects.has(link.subjectId) &&
+        (link.chapterId === null || workspace.chapters.some((chapter) => chapter.id === link.chapterId && chapter.subjectId === link.subjectId)),
+    )
   );
 }
 
@@ -104,12 +140,11 @@ export function parseWorkspaceExport(text: string): ParseResult {
     return { ok: false, error: "Le fichier n'est pas un JSON valide." };
   }
   if (!isObject(payload) || payload.format !== EXPORT_FORMAT) return { ok: false, error: "Format d'export non reconnu." };
-  if (!isObject(payload.workspace) || payload.workspace.schemaVersion !== ACADEMIC_WORKSPACE_SCHEMA_VERSION) {
-    return { ok: false, error: "Version de schéma non prise en charge." };
-  }
-  if (!validWorkspace(payload.workspace)) return { ok: false, error: "Contenu invalide : au moins un enregistrement est mal formé." };
-  if (!referencesAreConsistent(payload.workspace)) return { ok: false, error: "Contenu incohérent : référence vers un élément absent." };
-  return { ok: true, workspace: payload.workspace };
+  const migrated = migrateWorkspacePayload(payload.workspace);
+  if (migrated === null) return { ok: false, error: "Version de schéma non prise en charge." };
+  if (!validWorkspace(migrated)) return { ok: false, error: "Contenu invalide : au moins un enregistrement est mal formé." };
+  if (!referencesAreConsistent(migrated)) return { ok: false, error: "Contenu incohérent : référence vers un élément absent." };
+  return { ok: true, workspace: migrated };
 }
 
 // ---------------------------------------------------------------------------
@@ -127,7 +162,7 @@ export function loadWorkspace(storage: KeyValueStorage | null): LoadResult {
   const raw = storage.getItem(ACADEMIC_WORKSPACE_STORAGE_KEY);
   if (raw === null) return { status: "EMPTY", workspace: emptyWorkspace() };
   try {
-    const parsed: unknown = JSON.parse(raw);
+    const parsed = migrateWorkspacePayload(JSON.parse(raw));
     if (validWorkspace(parsed) && referencesAreConsistent(parsed)) return { status: "LOADED", workspace: parsed };
   } catch {
     // fall through: corrupted data is reported, never silently replaced.

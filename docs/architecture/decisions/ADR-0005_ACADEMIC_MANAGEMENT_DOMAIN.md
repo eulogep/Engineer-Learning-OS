@@ -30,6 +30,16 @@ La route `/academic` (« Cursus ») est la couche de présentation. Elle ne calc
 6. **Les données corrompues ne sont jamais écrasées.** Elles sont signalées ; la mise de côté conserve une copie datée avant toute réinitialisation.
 7. **Les dates sont des jours calendaires** comparés à minuit UTC, ce qui évite les décalages au changement d'heure.
 
+## Rattachement des documents (schéma v2, T-ELOS-001)
+
+- `DocumentLink { subjectId, chapterId | null, documentId, documentTitle, linkedAt }` relie une matière, et éventuellement un de ses chapitres, à un document de la bibliothèque du Learning Studio.
+- **Aucune copie** : seul l'identifiant opaque du document est stocké. `documentTitle` est un instantané pour l'affichage quand le document n'est plus disponible (supprimé, ou importé sur un autre appareil). Un test E2E vérifie que le texte du document n'apparaît pas dans le cursus.
+- **Pas de dépendance entre modules** : `academic-management` ignore le Studio. La traduction (`toDocumentRef`), la résolution (disponible ou absent) et les suggestions vivent dans la racine de composition `src/main/academic-documents.ts`.
+- **Suggestions, jamais d'application automatique** : un document est proposé seulement si son libellé de matière dans le Studio est égal (sans accents ni casse) au titre ou au code de la matière. Une simple inclusion produirait des faux positifs (« SQL » ⊂ « NoSQL »).
+- Le même document peut être rattaché à plusieurs matières, mais une seule fois par matière. Retirer un rattachement ne touche jamais au document. Archiver une matière conserve ses rattachements.
+- Migration : les données v1 (navigateur et exports) reçoivent `documentLinks: []` au chargement. Les versions inconnues restent refusées. L'intégrité vérifie que le chapitre d'un lien appartient bien à sa matière.
+- Le Studio accepte `/studio?doc=<id>` pour ouvrir un document précis.
+
 ## Modèle de priorités `priority-v1`
 
 Heuristique déterministe et explicable. Chaque point est justifié par une raison affichée :
@@ -46,7 +56,7 @@ En cas d'égalité : examen le plus proche, puis ordre alphabétique. Ces poids 
 ## Limites connues
 
 - Stockage limité au navigateur courant : pas encore de persistance SQLite ni de synchronisation. Une migration additive Prisma est prévue (voir `project-memory/NEXT_STEPS.md`).
-- Pas encore de lien avec les documents (`learning-studio`) ni avec les preuves (`learning-records`).
+- Pas encore de lien avec les preuves (`learning-records`). Les rattachements aux documents ne valent que sur l'appareil qui détient la bibliothèque du Studio (IndexedDB).
 - Le calcul suppose un barème unique pour toutes les matières.
 
 ## Rollback
