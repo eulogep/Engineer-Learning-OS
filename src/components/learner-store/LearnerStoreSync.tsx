@@ -114,17 +114,21 @@ export function LearnerStoreStatus({ documentKey }: { documentKey: string }) {
   );
   if (!kind || raw === null) return null;
   const meta = readSyncMeta({ getItem: () => raw || null }, kind);
+  // Plain words for the learner; the technical detail stays available on hover (progressive disclosure).
   const text = !meta
-    ? "Vérification de la base locale…"
+    ? "Vérification de la sauvegarde…"
     : meta.status === "SYNCED"
-      ? `Enregistré dans la base locale (révision ${meta.serverRevision}).`
+      ? meta.serverRevision === null
+        ? "Rien à sauvegarder pour l'instant : tes données seront sauvegardées sur cet ordinateur dès ta première modification."
+        : "Sauvegardé sur cet ordinateur."
       : meta.status === "PENDING"
-        ? "Modifications en cours d'envoi à la base locale…"
+        ? "Sauvegarde en cours…"
         : meta.status === "OFFLINE"
-          ? "Base locale indisponible : les données sont enregistrées dans ce navigateur uniquement et seront envoyées dès qu'elle répondra."
+          ? "Sauvegarde sur l'ordinateur indisponible : tes données restent dans ce navigateur et seront sauvegardées dès que possible."
           : meta.status === "CONFLICT_RESOLVED"
-            ? meta.message ?? "Conflit résolu en faveur de la base."
-            : meta.message ?? "Synchronisation refusée.";
+            ? meta.message ?? "Une version plus récente a été gardée. Ta copie est conservée."
+            : meta.message ?? "Sauvegarde refusée.";
+  const detail = meta?.serverRevision ? `Base SQLite locale, révision ${meta.serverRevision}` : undefined;
   const tone = meta?.status === "SYNCED" ? "text-emerald-800" : meta?.status === "OFFLINE" || meta?.status === "PENDING" || !meta ? "text-slate-600" : "text-amber-900";
 
   function downloadConflictCopy() {
@@ -140,7 +144,7 @@ export function LearnerStoreStatus({ documentKey }: { documentKey: string }) {
   }
 
   return (
-    <p role="status" className={`flex flex-wrap items-center gap-2 text-xs ${tone}`}>
+    <p role="status" title={detail} className={`flex flex-wrap items-center gap-2 text-xs ${tone}`}>
       {text}
       {meta?.status === "CONFLICT_RESOLVED" && meta.conflictBackupKey ? (
         <button type="button" onClick={downloadConflictCopy} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-amber-300 bg-white px-3 font-medium text-amber-900 hover:bg-amber-50">

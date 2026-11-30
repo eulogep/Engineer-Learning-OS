@@ -22,3 +22,4 @@ Ne jamais effacer une entrée. Pour revenir sur une décision, ajouter une entr�
 | 2026-11-30 | Garde `/api` (hôtes autorisés, origine) et en-têtes de sécurité ; CSP complète différée | ACCEPTED | ADR-0007 |
 | 2026-11-30 | FSRS-6 via `ts-fsrs` (MIT), expérimental, Leitner reste le défaut | ACCEPTED | ADR-0009 |
 | 2026-11-30 | CSP complète sans nonce ; `connect-src` limité (application, Hugging Face, Supabase configuré) ; `eval` seulement pour les workers empaquetés ; Zod en mode jitless | ACCEPTED | ADR-0010 |
+| 2026-11-30 | Navigation à 5 entrées (Accueil, Mes cours, Apprendre, Réviser, Progrès), pas de « Planning » tant qu'il n'existe pas ; tutoiement ; bloc d'accueil « Aujourd'hui » déterministe sur les données de l'apprenant ; promesses limitées à la matrice fonctionnalité → preuve | ACCEPTED | `docs/product/` |
