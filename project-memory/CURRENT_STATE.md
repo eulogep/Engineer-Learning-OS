@@ -5,6 +5,10 @@
 
 Dernière mise à jour : 2026-11-29
 
+## Base de données locale
+
+- `prisma/dev.db` (ignorée par Git), `DATABASE_URL="file:./dev.db"` dans `.env.local`. Migrations : `npm run db:setup:local` (0001 baseline, 0002 learner_documents, appliquées le 2026-11-30). Sauvegardes avant migration dans `prisma/backups/`.
+
 ## Emplacement
 
 - Dépôt de travail : `~/Developer/Engineer-Learning-OS` (**hors iCloud**), cloné depuis `github.com/eulogep/Engineer-Learning-OS` (public).
@@ -27,7 +31,9 @@ Dernière mise à jour : 2026-11-29
 
 ## Branches
 
-- `feat/open-recall-hints` (empilée sur `feat/chapter-practice-evidence`) : questions ouvertes, indices gradués, contestations, `chapter-mastery-v2` (T-ELOS-009).
+- `feat/sqlite-persistence` (part de `feat/open-recall-hints`, PR vers `main`) : cursus et entraînement persistés dans SQLite, migrations versionnées avec sauvegarde, synchronisation navigateur (T-ELOS-003, ADR-0008).
+- `feat/security-hardening` (PR #40, depuis `main`) : garde `/api` et en-têtes de sécurité (T-ELOS-005, ADR-0007).
+- `feat/open-recall-hints` (PR #39 vers `main`, porte aussi les #36 et #37) : questions ouvertes, indices gradués, contestations, `chapter-mastery-v2` (T-ELOS-009).
 - `feat/chapter-practice-evidence` (PR #37, empilée sur `feat/academic-documents`) : entraînement par chapitre, preuves et estimation de maîtrise (T-ELOS-002, ADR-0006).
 - `feat/academic-documents` (PR #36, CI verte, empilée sur la suivante) : rattachement des documents du Studio aux matières et chapitres (T-ELOS-001).
 

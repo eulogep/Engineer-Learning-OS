@@ -55,7 +55,7 @@ En cas d'égalité : examen le plus proche, puis ordre alphabétique. Ces poids 
 
 ## Limites connues
 
-- Stockage limité au navigateur courant : pas encore de persistance SQLite ni de synchronisation. Une migration additive Prisma est prévue (voir `project-memory/NEXT_STEPS.md`).
+- ~~Stockage limité au navigateur courant~~ : depuis ADR-0008 (2026-11-30), le cursus est persisté dans SQLite ; le navigateur garde un cache.
 - Pas encore de lien avec les preuves (`learning-records`). Les rattachements aux documents ne valent que sur l'appareil qui détient la bibliothèque du Studio (IndexedDB).
 - Le calcul suppose un barème unique pour toutes les matières.
 

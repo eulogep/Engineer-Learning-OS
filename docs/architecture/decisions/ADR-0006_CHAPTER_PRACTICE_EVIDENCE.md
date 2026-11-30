@@ -64,7 +64,7 @@ L'ouvrir à des compétences dynamiques touche la liste fermée, les schémas de
 
 ## Limites
 
-- Stockage local (`localStorage`, clé `engineer-learning-os:chapter-mastery:v1`), non inclus dans l'export du cursus.
+- Persistance : SQLite depuis ADR-0008 (2026-11-30), avec un cache dans le navigateur (`engineer-learning-os:chapter-mastery:v1`). Toujours absent de l'export JSON du cursus.
 - La grille des questions ouvertes repose sur des mots clés : une explication juste formulée avec des synonymes peut être sous-notée. C'est la raison d'être de la contestation, et pourquoi ce score reste une estimation.
 - Aucun exercice d'application (calcul, cas, code) : « Application autonome » reste inaccessible.
 - La qualité des questions dépend des notions saisies et des documents rattachés.

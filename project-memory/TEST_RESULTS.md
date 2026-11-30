@@ -16,3 +16,6 @@
 | 2026-11-30 | `feat/open-recall-hints` | `npm run test:ci` | **791/791** |
 | 2026-11-30 | `feat/open-recall-hints` | `node --test tests/integration/v1-routes-browser.test.mjs` | 3/3 |
 | 2026-11-30 | `feat/open-recall-hints` | typecheck, lint, build | exit 0 |
+| 2026-11-30 | `feat/sqlite-persistence` | `npm run test:ci` | **811/811** |
+| 2026-11-30 | `feat/sqlite-persistence` | `learner-store-sqlite.test.mjs`, `learner-store-browser.test.mjs`, `local-db-bootstrap.test.mjs` | 3/3, 2/2, 1/1 |
+| 2026-11-30 | `feat/sqlite-persistence` | `v1-routes-browser.test.mjs` contre un serveur sans base, puis avec base partagée | 3/3 et 3/3 |
