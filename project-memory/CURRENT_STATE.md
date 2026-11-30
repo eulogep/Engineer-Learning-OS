@@ -31,5 +31,5 @@ Dernière mise à jour : 2026-11-29
 
 ## Branches
 
-- `main` contient T-ELOS-000 à T-ELOS-002, T-ELOS-005 et T-ELOS-009 (PR #35, #38, #39, #40 fusionnées le 2026-11-30).
-- `feat/sqlite-persistence` (PR #41 vers `main`) : persistance SQLite, migrations versionnées, synchronisation navigateur (T-ELOS-003, ADR-0008). Le build exécute `prisma generate` pour éviter un client Prisma périmé dans le cache de Vercel.
+- `main` contient T-ELOS-000 à T-ELOS-005 et T-ELOS-009 (PR #35, #38 à #42 fusionnées le 2026-11-30) : cursus, documents, entraînement, questions ouvertes, sécurité de l'API, SQLite, FSRS-6.
+- `feat/csp-full` : CSP complète sans nonce (ADR-0010).

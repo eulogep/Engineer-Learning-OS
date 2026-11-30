@@ -19,3 +19,5 @@
 | 2026-11-30 | `feat/sqlite-persistence` | `npm run test:ci` | **811/811** |
 | 2026-11-30 | `feat/sqlite-persistence` | `learner-store-sqlite.test.mjs`, `learner-store-browser.test.mjs`, `local-db-bootstrap.test.mjs` | 3/3, 2/2, 1/1 |
 | 2026-11-30 | `feat/sqlite-persistence` | `v1-routes-browser.test.mjs` contre un serveur sans base, puis avec base partagée | 3/3 et 3/3 |
+| 2026-11-30 | `feat/csp-full` | `npm run test:ci` | **838/838** |
+| 2026-11-30 | `feat/csp-full` | `csp-browser`, `security-http`, `v1-routes-browser`, `learner-store-browser` | 1/1, 6/6, 3/3, 2/2 |
