@@ -13,6 +13,37 @@ npm run validate:v1:local
 
 `.env.local` and `prisma/dev.db` are ignored local files. The database bootstrap creates missing
 tables and public seed rows with `INSERT OR IGNORE`; it does not reset existing learner rows.
+
+## Database migrations, backups and rollback (ADR-0008)
+
+`npm run db:setup:local` is also the migration command. It applies the pending files of
+`prisma/migrations-sql/` in order, each in one transaction, and records them in
+`_elos_schema_migrations`:
+
+```sh
+sqlite3 prisma/dev.db "SELECT version, name, appliedAt FROM _elos_schema_migrations;"
+```
+
+Before migrating an **existing** database it writes a consistent copy (`sqlite3 .backup`) to
+`prisma/backups/dev-<date>-before-<version>.db`, checks it with `PRAGMA integrity_check`, and stops
+without migrating if that check fails. Backups are ignored by Git (`*.db`) and contain personal
+data: keep them on this machine.
+
+Rollback of a migration (stop the app first):
+
+```sh
+cp prisma/dev.db prisma/dev.db.before-rollback   # keep the current state, just in case
+cp prisma/backups/dev-<date>-before-0002.db prisma/dev.db
+sqlite3 prisma/dev.db "PRAGMA integrity_check;"
+```
+
+The application code of the previous version reads that database unchanged. Data written after the
+backup is not in it: export the academic workspace from `/academic` first if you need it. Migrations
+are additive; never drop tables to "roll back".
+
+The academic workspace and chapter practice are now stored in SQLite (`LearnerDocument`, with the
+50 latest versions in `LearnerDocumentRevision`). The browser keeps a cache and keeps working when the
+database is unavailable; the status line under each page title says where data is saved.
 The validation command uses its own temporary synthetic database and does not read the active
 learner database.
 
